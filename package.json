@@ -1,0 +1,16 @@
+{
+  "name": "small-apps",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Small browser tools for training, enablement and testing work. Plain HTML, CSS and JavaScript, no build step.",
+  "scripts": {
+    "check:pins": "node scripts/check-pins.mjs",
+    "check:names": "node scripts/scan-names.mjs",
+    "test": "npx playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@playwright/test": "1.56.1"
+  }
+}
