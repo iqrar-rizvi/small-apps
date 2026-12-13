@@ -19,7 +19,7 @@ export default function Issue() {
     </div>
   );
   return (
-    <div className="grid2">
+    <div className="editor">
       <section className="card stack" aria-labelledby="in">
         <h2 id="in">The Pull Request</h2>
         {field('title', 'Pull request title', 'What the pull request is called.')}
@@ -34,15 +34,15 @@ export default function Issue() {
         <p className="saved">Your draft is kept on this device only.</p>
       </section>
 
-      <section className="card" aria-labelledby="out">
+      <section className="card sticky" aria-labelledby="out">
         <h2 id="out">The Review Issue</h2>
-        <p className="hint" role="status">{d.missing.length ? `Missing: ${d.missing.join(', ')}. The issue asks the author instead of guessing.` : 'All three answers are filled in.'}</p>
+        <p className="hint" role="status" data-testid="issue-status">{d.missing.length ? `Missing: ${d.missing.join(', ')}. The issue asks the author instead of guessing.` : 'All three answers are filled in.'}</p>
         <div className="tabs">
           <button type="button" aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
           <button type="button" aria-pressed={tab === 'markdown'} onClick={() => setTab('markdown')}>Markdown</button>
         </div>
         {tab === 'preview' ? (
-          <div className="issue">
+          <div className="issue" data-testid="issue-preview">
             <h3>{d.title}</h3>
             {d.intro.map((t) => <p key={t}>{t}</p>)}
             {d.sections.map((s) => (

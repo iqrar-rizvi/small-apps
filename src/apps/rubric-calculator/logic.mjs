@@ -54,3 +54,25 @@ export function groupSummary(results) {
   const average = full.length ? full.reduce((a, x) => a + x.scores.reduce((p, q) => p + q, 0), 0) / full.length : 0;
   return { count: full.length, counts, top, average: Math.round(average * 10) / 10, note: top.includes('A real check') ? DAY8_GROUP : '' };
 }
+
+// For each lowest criterion: what the next level up looks like, taken from the rubric wording.
+export function focusNext(scores) {
+  const r = scoreRubric(scores);
+  if (r.state !== 'done') return [];
+  const low = Math.min(...scores);
+  return CRITERIA.map((c, i) => ({ c, i })).filter(({ i }) => scores[i] === low && low < 4).map(({ c, i }) => ({ name: c.name, from: LEVEL_NAMES[low - 1], to: LEVEL_NAMES[low], text: c.levels[low] }));
+}
+
+// A note a trainer can paste into a tracker or a message.
+export function trainerSummary({ name = '', scores, notes = '' }) {
+  const r = scoreRubric(scores);
+  if (r.state !== 'done') return '';
+  const lines = [`**Day 10 practical round${name.trim() ? `: ${name.trim()}` : ''}**`, '', `- Total: ${r.total} out of 20 (${r.level})`, `- Next step: ${r.next}`, ''];
+  CRITERIA.forEach((c, i) => lines.push(`- ${c.name}: ${scores[i]} ${LEVEL_NAMES[scores[i] - 1]}`));
+  const focus = focusNext(scores);
+  if (focus.length) { lines.push('', '**Where to focus next**'); focus.forEach((f) => lines.push(`- ${f.name}: to reach ${f.to}, ${f.text.charAt(0).toLowerCase()}${f.text.slice(1)}`)); }
+  if (notes.trim()) lines.push('', '**Trainer notes**', notes.trim());
+  return lines.join('\n');
+}
+
+export const SAMPLE = [3, 3, 4, 2, 3];

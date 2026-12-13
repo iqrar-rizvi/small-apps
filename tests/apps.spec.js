@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { scoreRubric, groupSummary, CRITERIA } from '../src/apps/rubric-calculator/logic.mjs';
+import { scoreRubric, groupSummary, focusNext, trainerSummary, SAMPLE, CRITERIA } from '../src/apps/rubric-calculator/logic.mjs';
 import { draftIssue, EXAMPLE, MISSING } from '../src/apps/release-issue-previewer/logic.mjs';
 import { checkTicket, GOOD, POOR, TEMPLATES } from '../src/apps/bug-ticket-checker/logic.mjs';
 
@@ -38,6 +38,18 @@ test('rubric group: counts how often each criterion is the lowest and adds the D
   expect(g.average).toBe(16.3);
   expect(groupSummary([]).top).toEqual([]);
   expect(groupSummary([{ scores: [2, 4, 4, 4, 4] }]).note).toBe('');
+});
+test('rubric: focus next names each lowest criterion and the wording of the level above it', () => {
+  expect(focusNext([4, 4, 4, 2, 4])).toEqual([{ name: 'A real check', from: 'Developing', to: 'Proficient', text: 'At least one check that would fail if the feature broke' }]);
+  expect(focusNext([4, 4, 4, 4, 4])).toEqual([]);
+  expect(focusNext([2, 2, 4, 4, 4]).map((f) => f.name)).toEqual(['Choice of flow', 'Prompt quality']);
+  expect(focusNext([3, 3, null, 3, 3])).toEqual([]);
+});
+test('rubric: the trainer summary has the score, level, next step, every criterion, the focus and the notes', () => {
+  const s = trainerSummary({ name: ' Asha ', scores: SAMPLE, notes: ' Strong start. ' });
+  for (const part of ['Day 10 practical round: Asha', 'Total: 15 out of 20 (Proficient)', 'Next step: Repeat the practice with a second flow', 'A real check: 2 Developing', 'Where to focus next', 'to reach Proficient, at least one check that would fail if the feature broke', 'Trainer notes', 'Strong start.']) expect(s).toContain(part);
+  expect(trainerSummary({ scores: [3, 3, null, 3, 3] })).toBe('');
+  expect(trainerSummary({ scores: [4, 4, 4, 4, 4] })).not.toContain('Where to focus next');
 });
 test('issue: matches the example issue on the workflow page, section by section', () => {
   const d = draftIssue(EXAMPLE);
@@ -91,13 +103,28 @@ test('the hub lists the three apps with their picture and each card opens its ap
   await page.goto('about:blank'); // Firefox can crash while closing a page that has several history entries
 });
 
-test('each app links to its detail page on the portfolio and to its source', async ({ page }) => {
+test('each app links to its detail page, its source and the portfolio, from the breadcrumb and the About box', async ({ page }) => {
   for (const s of SLUGS) {
     await page.goto(`./#/${s}`);
-    await expect(page.getByRole('link', { name: /About this app/ })).toHaveAttribute('href', `https://iqrar-rizvi.github.io/apps/${s}/`);
-    await expect(page.getByRole('link', { name: /Portfolio/ })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/#apps');
-    await expect(page.locator('.about a').first()).toHaveAttribute('href', /^https:\/\/iqrar-rizvi\.github\.io\//);
+    await expect(page.getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/#apps');
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Small Apps' })).toHaveAttribute('href', '#/');
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('a').last()).toHaveAttribute('href', /^https:\/\/iqrar-rizvi\.github\.io\//);
+    await page.getByRole('button', { name: 'About' }).click();
+    const box = page.getByRole('dialog');
+    await expect(box).toContainText('Built with Claude and reviewed by me.');
+    await expect(box.getByRole('link', { name: /how it decides/i })).toHaveAttribute('href', `https://iqrar-rizvi.github.io/apps/${s}/`);
+    await page.keyboard.press('Escape');
+    await expect(box).toBeHidden();
   }
+});
+
+test('a route that does not exist shows a way back instead of a blank page', async ({ page }) => {
+  await page.goto('./#/no-such-app');
+  await expect(page.getByTestId('not-found')).toContainText('That app does not exist');
+  await expect(page.locator('h1')).toHaveText('App not found');
+  await expect(page).toHaveTitle('App not found | Iqrar Rizvi');
+  await page.getByRole('link', { name: 'Back to All Apps' }).click();
+  await expect(page.locator('h1')).toHaveText('Small Apps');
 });
 
 test('the theme choice is remembered between visits', async ({ page }) => {
@@ -114,19 +141,35 @@ test('rubric: five steps, one criterion at a time, with the keyboard, then a res
   await page.goto('./#/rubric-calculator');
   await expect(page.getByRole('heading', { name: /Choice of flow/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
-  await page.getByLabel(/4 Strong/).check();
-  await expect(page.getByText('1 of 5 scored')).toBeVisible();
+  await page.getByRole('radio', { name: /4 Strong/ }).check();
+  await expect(page.getByText('4 points so far, 1 of 5 scored')).toBeVisible();
   for (let i = 0; i < 4; i++) {
     await page.getByRole('button', { name: 'Next' }).click();
     await page.keyboard.press(i === 2 ? '2' : '4'); // the keyboard picks a level
   }
   await expect(page.getByRole('button', { name: 'See the Result' })).toBeEnabled();
   await page.getByRole('button', { name: 'See the Result' }).click();
-  await expect(page.getByRole('img', { name: '18 out of 20' })).toBeVisible();
-  await expect(page.getByText('Strong', { exact: true })).toBeVisible();
-  await expect(page.getByText('Pair on a real test next week')).toBeVisible();
-  await expect(page.getByText('Lowest: A real check.')).toBeVisible();
+  await expect(page.getByTestId('rubric-result').getByRole('img', { name: '18 out of 20' })).toBeVisible();
+  await expect(page.getByTestId('rubric-level')).toHaveText('Strong');
+  await expect(page.getByTestId('rubric-next')).toContainText('Pair on a real test next week');
+  await expect(page.getByTestId('rubric-lowest')).toHaveText('Lowest: A real check.');
   await expect(page.getByText(/Day 8/)).toBeVisible();
+  await expect(page.getByTestId('rubric-focus')).toContainText('to move from Developing to Proficient, at least one check that would fail if the feature broke');
+});
+
+test('rubric: Load a Sample fills the scores, and Copy Trainer Summary copies a note with the trainer notes', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.goto('./#/rubric-calculator');
+  await page.getByTestId('rubric-sample').click();
+  await expect(page.getByTestId('rubric-level')).toHaveText('Proficient');
+  await expect(page.getByRole('img', { name: '15 out of 20' }).first()).toBeVisible();
+  await page.getByLabel(/Trainer notes/).fill('Ask about the second check.');
+  await page.getByTestId('rubric-copy').click();
+  await expect(page.getByRole('status').filter({ hasText: /Copied|Select the text/ })).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+  if (text) { expect(text).toContain('Total: 15 out of 20 (Proficient)'); expect(text).toContain('Ask about the second check.'); }
+  await page.getByRole('button', { name: 'Start Over' }).click();
+  await expect(page.getByRole('heading', { name: /Choice of flow/ })).toBeVisible();
 });
 
 test('rubric: not attempted gives no score; saved learners stay after a reload and the group note appears', async ({ page }) => {
@@ -136,7 +179,7 @@ test('rubric: not attempted gives no score; saved learners stay after a reload a
   await page.getByLabel('The learner did not attempt the task').uncheck();
   const learner = async (name, level) => {
     for (let i = 0; i < 5; i++) {
-      await page.getByLabel(new RegExp(`^${i === 3 ? 1 : level} `)).check();
+      await page.getByRole('radio', { name: new RegExp(`^${i === 3 ? 1 : level} `) }).check();
       await page.getByRole('button', { name: i < 4 ? 'Next' : 'See the Result' }).click();
     }
     await page.getByLabel('Learner name (optional)').fill(name);
@@ -164,7 +207,7 @@ test('issue: the preview follows the fields, flags a skipped section, switches t
   await expect(page.getByText('All three answers are filled in.')).toBeVisible();
   await page.getByLabel('Why it matters').fill('');
   await expect(page.locator('.missing')).toContainText('Missing in the pull request. Ask the author.');
-  await expect(page.getByText('Missing: Why It Matters.')).toBeVisible();
+  await expect(page.getByTestId('issue-status')).toContainText('Missing: Why It Matters.');
   await page.getByRole('button', { name: 'Markdown' }).click();
   await expect(page.locator('pre.md')).toContainText(MISSING);
   await page.getByRole('button', { name: 'Copy the Issue' }).click();
@@ -181,8 +224,8 @@ test('ticket: examples, the Add buttons and the draft that stays', async ({ page
   await page.goto('./#/bug-ticket-checker');
   await expect(page.getByText('Paste a ticket to check it.')).toBeVisible();
   await page.getByRole('button', { name: 'Load a Poor Example' }).click();
-  await expect(page.getByText('1 of 6 parts found')).toBeVisible();
-  await expect(page.getByText('Expected result: Missing')).toBeVisible();
+  await expect(page.getByTestId('ticket-score')).toHaveText('1 of 6 parts found');
+  await expect(page.getByTestId('part-expected')).toContainText('Expected result: Missing');
   await page.getByRole('button', { name: 'Add Expected result to the ticket' }).click();
   await expect(page.locator('#ticket')).toBeFocused();
   await expect(page.locator('#ticket')).toHaveValue(/Expected: $/);
@@ -207,7 +250,9 @@ for (const s of SLUGS) {
     await page.goto(`./#/${s}`);
     await page.waitForLoadState('networkidle');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('.note')).toContainText('Built with Claude and reviewed by me.');
+    await page.getByRole('button', { name: 'About' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Built with Claude and reviewed by me.');
+    await page.keyboard.press('Escape');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     expect(errors).toEqual([]);
     expect(requests).toEqual([]);
@@ -223,8 +268,11 @@ for (const s of SLUGS) {
         expect(r.violations.flatMap((v) => v.nodes.map((x) => `${label} ${v.id}: ${x.html.slice(0, 80)} ${x.any[0]?.message ?? ''}`))).toEqual([]);
       };
       await run('start');
+      await page.getByRole('button', { name: 'About' }).click();
+      await run('about');
+      await page.keyboard.press('Escape');
       if (s === 'rubric-calculator') {
-        for (let i = 0; i < 5; i++) { await page.getByLabel(/^3 /).check(); await page.getByRole('button', { name: i < 4 ? 'Next' : 'See the Result' }).click(); }
+        for (let i = 0; i < 5; i++) { await page.getByRole('radio', { name: /^3 / }).check(); await page.getByRole('button', { name: i < 4 ? 'Next' : 'See the Result' }).click(); }
         await page.getByRole('button', { name: 'Save Learner' }).click();
         await page.getByLabel('The learner did not attempt the task').check();
       } else if (s === 'release-issue-previewer') {
@@ -248,4 +296,15 @@ test('the app can be installed: a manifest with icons that exist', async ({ page
   expect(m.start_url).toBe('/small-apps/');
   for (const icon of m.icons) expect((await request.get(icon.src)).status(), icon.src).toBe(200);
   expect((await request.get('/small-apps/sw.js')).status()).toBe(200);
+});
+
+test('on a phone the side menu becomes a bar at the bottom and the apps still open', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('./');
+  await expect(page.locator('.side')).toBeHidden();
+  const bar = page.getByRole('navigation', { name: 'Apps, small screens' });
+  await expect(bar.locator('a')).toHaveCount(4);
+  await bar.getByRole('link', { name: 'Ticket' }).click();
+  await expect(page.locator('h1')).toHaveText('Bug Ticket Completeness Checker');
+  await expect(bar.getByRole('link', { name: 'Ticket' })).toHaveAttribute('aria-current', 'page');
 });
