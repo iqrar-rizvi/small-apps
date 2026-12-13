@@ -14,7 +14,7 @@
 index.html                         Vite entry
 src/main.jsx                       starts React and registers the service worker
 src/App.jsx                        the shell: side menu (tab bar on a phone), toolbar, About box, hub and a small hash router with a not-found card
-src/ui.jsx                         shared pieces: saved state, theme, copy, score ring
+src/ui.jsx                         shared pieces: saved state, theme, copy, the top bar, score ring
 src/apps/<slug>/logic.mjs          the rules: plain functions, no React, imported by the tests too
 src/apps/<slug>/App.jsx            the screen for that app
 src/styles.css                     one stylesheet, Light and Dark, same colours as the portfolio
@@ -29,7 +29,7 @@ Apps are addressed by hash (`#/rubric-calculator`), so GitHub Pages needs no ser
 
 | App | Rule |
 |---|---|
-| Rubric Calculator | Five criteria scored 1 to 4. Total bands: 17 to 20 Strong, 13 to 16 Proficient, 9 to 12 Developing, 5 to 8 Beginning. Lowest criteria are named; the Day 8 note appears only when "A real check" is among them. "Did not attempt" gives no score. Saved learners are counted per lowest criterion, which gives the group note the guide asks for. "Where to focus next" quotes the rubric wording of the level above each lowest criterion, and Copy Trainer Summary builds a Markdown note from the scores and optional notes. |
+| Rubric Calculator | Five criteria scored 1 to 4. Total bands: 17 to 20 Strong, 13 to 16 Proficient, 9 to 12 Developing, 5 to 8 Beginning. Lowest criteria are named; the Day 8 note appears only when "A real check" is among them. "Not attempted" gives no score and locks the rows. The keys 1 to 4 score the marked row and move to the next. Saved learners are counted per lowest criterion, which gives the group note the guide asks for. "Where to focus next" quotes the rubric wording of the level above each lowest criterion, and Copy Trainer Summary builds a Markdown note from the scores and optional notes. |
 | Issue Previewer | Title and number build the issue title. Each of the three sections is trimmed; an empty one becomes `_Missing in the pull request. Ask the author._`. The number keeps digits only. The checklist is fixed. The same data feeds the Preview and the Markdown tabs. |
 | Ticket Checker | Splits the ticket into labelled sections from a list of accepted labels per part. A part is found when its label has text. Steps also count as numbered lines (two or more), the summary as a first line of two words or more, evidence as a mention of a screenshot, video, attachment or log. Severity needs a level word. The Add button appends the label for a missing part. |
 

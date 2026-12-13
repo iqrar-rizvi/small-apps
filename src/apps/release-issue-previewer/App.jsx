@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { draftIssue, EXAMPLE } from './logic.mjs';
-import { useCopy, useStored } from '../../ui.jsx';
+import { META, draftIssue, EXAMPLE } from './logic.mjs';
+import { Bar, useCopy, useStored } from '../../ui.jsx';
 
 const EMPTY = { title: '', number: '', changed: '', why: '', tell: '' };
 
@@ -19,47 +19,48 @@ export default function Issue() {
     </div>
   );
   return (
-    <div className="editor">
-      <section className="card stack" aria-labelledby="in">
-        <h2 id="in">The Pull Request</h2>
-        {field('title', 'Pull request title', 'What the pull request is called.')}
-        {field('number', 'Pull request number', 'Digits only, for example 14.')}
-        {field('changed', 'What changed', 'One or two sentences, in words a customer would use.', 3)}
-        {field('why', 'Why it matters', 'Who it helps and what problem it removes.', 3)}
-        {field('tell', 'What to tell customers', 'The sentences the customer team can say or send. Include limits.', 4)}
-        <div className="row">
-          <button type="button" className="btn" onClick={() => setF(EXAMPLE)}>Fill In an Example</button>
-          <button type="button" className="btn ghost" onClick={() => { setF(EMPTY); document.getElementById('title').focus(); }}>Clear</button>
-        </div>
-        <p className="saved">Your draft is kept on this device only.</p>
-      </section>
+    <>
+      <Bar meta={META}>
+        <button type="button" className="btn ghost small" onClick={() => setF(EXAMPLE)}>Load a Sample</button>
+        <button type="button" className="btn ghost small" onClick={() => { setF(EMPTY); document.getElementById('title').focus(); }}>Clear</button>
+      </Bar>
+      <div className="editor">
+        <section className="card stack" aria-labelledby="in">
+          <h2 id="in">The Pull Request</h2>
+          {field('title', 'Pull request title', 'What the pull request is called.')}
+          {field('number', 'Pull request number', 'Digits only, such as 14.')}
+          {field('changed', 'What changed', 'One or two plain sentences.', 3)}
+          {field('why', 'Why it matters', 'Who it helps, and how.', 3)}
+          {field('tell', 'What to tell customers', 'Sentences to send, including limits.', 4)}
+        </section>
 
-      <section className="card sticky" aria-labelledby="out">
-        <h2 id="out">The Review Issue</h2>
-        <p className="hint" role="status" data-testid="issue-status">{d.missing.length ? `Missing: ${d.missing.join(', ')}. The issue asks the author instead of guessing.` : 'All three answers are filled in.'}</p>
-        <div className="tabs">
-          <button type="button" aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
-          <button type="button" aria-pressed={tab === 'markdown'} onClick={() => setTab('markdown')}>Markdown</button>
-        </div>
-        {tab === 'preview' ? (
-          <div className="issue" data-testid="issue-preview">
-            <h3>{d.title}</h3>
-            {d.intro.map((t) => <p key={t}>{t}</p>)}
-            {d.sections.map((s) => (
-              <div key={s.label}>
-                <h4>{s.label}</h4>
-                {s.missing ? <p className="missing"><span aria-hidden="true">⚠</span><i>{s.text.replaceAll('_', '')}</i></p> : <p>{s.text}</p>}
-              </div>
-            ))}
-            <h4>Review Checklist</h4>
-            <ul className="check">{d.checklist.map((c) => <li key={c}><input type="checkbox" disabled aria-label={c.replaceAll('`', '')} /><span>{c.replaceAll('`', '')}</span></li>)}</ul>
+        <section className="card sticky" aria-labelledby="out">
+          <h2 id="out">The Review Issue</h2>
+          <p className="hint" role="status" data-testid="issue-status">{d.missing.length ? `Missing: ${d.missing.join(', ')}. The issue asks the author instead of guessing.` : 'All three answers are filled in.'}</p>
+          <div className="tabs">
+            <button type="button" aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
+            <button type="button" aria-pressed={tab === 'markdown'} onClick={() => setTab('markdown')}>Markdown</button>
           </div>
-        ) : <pre className="md" tabIndex={0} aria-label="Issue as Markdown">{markdown}</pre>}
-        <div className="row">
-          <button type="button" className="btn" onClick={() => copy(markdown)}>Copy the Issue</button>
-          <span role="status" className="saved">{copied}</span>
-        </div>
-      </section>
-    </div>
+          {tab === 'preview' ? (
+            <div className="issue" data-testid="issue-preview">
+              <h3>{d.title}</h3>
+              {d.intro.map((t) => <p key={t}>{t}</p>)}
+              {d.sections.map((s) => (
+                <div key={s.label}>
+                  <h4>{s.label}</h4>
+                  {s.missing ? <p className="missing">{s.text.replaceAll('_', '')}</p> : <p>{s.text}</p>}
+                </div>
+              ))}
+              <h4>Review Checklist</h4>
+              <ul className="check">{d.checklist.map((c) => <li key={c}><input type="checkbox" disabled aria-label={c.replaceAll('`', '')} /><span>{c.replaceAll('`', '')}</span></li>)}</ul>
+            </div>
+          ) : <pre className="md" tabIndex={0} aria-label="Issue as Markdown">{markdown}</pre>}
+          <div className="row">
+            <button type="button" className="btn dark" onClick={() => copy(markdown)}>Copy the Issue</button>
+            <span role="status" className="saved">{copied}</span>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

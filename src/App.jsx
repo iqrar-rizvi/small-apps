@@ -27,9 +27,9 @@ const ICONS = {
 };
 
 const APPS = [
-  { meta: rubric, Comp: Rubric, img: rubricImg, icon: 'rubric', short: 'Rubric' },
-  { meta: issue, Comp: Issue, img: issueImg, icon: 'issue', short: 'Issue' },
-  { meta: ticket, Comp: Ticket, img: ticketImg, icon: 'ticket', short: 'Ticket' },
+  { meta: rubric, Comp: Rubric, img: rubricImg, icon: 'rubric', short: 'Rubric', menu: 'Rubric Calculator' },
+  { meta: issue, Comp: Issue, img: issueImg, icon: 'issue', short: 'Issue', menu: 'KB Issue Previewer' },
+  { meta: ticket, Comp: Ticket, img: ticketImg, icon: 'ticket', short: 'Ticket', menu: 'Bug Ticket Checker' },
 ];
 
 function useSlug() {
@@ -55,7 +55,7 @@ export default function App() {
     scrollTo(0, 0);
   }, [slug, title]);
   const label = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
-  const links = [{ slug: '', title: 'All Apps', icon: 'home', short: 'Home' }, ...APPS.map((a) => ({ slug: a.meta.slug, title: a.meta.title, icon: a.icon, short: a.short }))];
+  const links = [{ slug: '', title: 'All Apps', icon: 'home', short: 'Home' }, ...APPS.map((a) => ({ slug: a.meta.slug, title: a.menu, icon: a.icon, short: a.short }))];
   return (
     <div className="shell">
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); h1.current?.focus(); }}>Skip to Content</a>
@@ -83,12 +83,6 @@ export default function App() {
           <button type="button" className="btn ghost small mobile-only-theme" onClick={toggle} aria-label={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
         </header>
         <main id="main">
-          {app && (
-            <nav className="crumbs" aria-label="Breadcrumb">
-              <a href="#/">Small Apps</a><span aria-hidden="true"> › </span><span>{app.meta.title}</span>
-              <span className="grow" /><span>Based on <a href={app.meta.source.href}>{app.meta.source.label}</a></span>
-            </nav>
-          )}
           {unknown ? (
             <section className="card" data-testid="not-found">
               <h2>That app does not exist</h2>

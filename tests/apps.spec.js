@@ -108,9 +108,10 @@ test('each app links to its detail page, its source and the portfolio, from the 
     await page.goto(`./#/${s}`);
     await expect(page.getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/#apps');
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Small Apps' })).toHaveAttribute('href', '#/');
-    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('a').last()).toHaveAttribute('href', /^https:\/\/iqrar-rizvi\.github\.io\//);
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Small Apps›');
     await page.getByRole('button', { name: 'About' }).click();
     const box = page.getByRole('dialog');
+    await expect(box.getByRole('link', { name: /^(Day 10 Scoring Guide|Release-to-Knowledge-Base Workflow|Jira for New Testers)$/ })).toHaveAttribute('href', /^https:\/\/iqrar-rizvi\.github\.io\//);
     await expect(box).toContainText('Built with Claude and reviewed by me.');
     await expect(box.getByRole('link', { name: /how it decides/i })).toHaveAttribute('href', `https://iqrar-rizvi.github.io/apps/${s}/`);
     await page.keyboard.press('Escape');
@@ -137,24 +138,35 @@ test('the theme choice is remembered between visits', async ({ page }) => {
 });
 
 // ---- the rubric ----
-test('rubric: five steps, one criterion at a time, with the keyboard, then a result', async ({ page }) => {
+const row = (page, name) => page.getByRole('radiogroup', { name });
+test('rubric: all five criteria are on one screen and a click scores at once', async ({ page }) => {
   await page.goto('./#/rubric-calculator');
-  await expect(page.getByRole('heading', { name: /Choice of flow/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
-  await page.getByRole('radio', { name: /4 Strong/ }).check();
-  await expect(page.getByText('4 points so far, 1 of 5 scored')).toBeVisible();
-  for (let i = 0; i < 4; i++) {
-    await page.getByRole('button', { name: 'Next' }).click();
-    await page.keyboard.press(i === 2 ? '2' : '4'); // the keyboard picks a level
+  for (const n of ['Choice of flow', 'Prompt quality', 'A test that runs', 'A real check', 'Reading the result']) {
+    await expect(row(page, n)).toBeVisible();
+    await expect(row(page, n).getByRole('radio')).toHaveCount(4);
   }
-  await expect(page.getByRole('button', { name: 'See the Result' })).toBeEnabled();
-  await page.getByRole('button', { name: 'See the Result' }).click();
-  await expect(page.getByTestId('rubric-result').getByRole('img', { name: '18 out of 20' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(Next|Back|See the Result)$/ })).toHaveCount(0);
+  await expect(page.getByTestId('rubric-score')).toHaveText('0 / 20');
+  await row(page, 'Choice of flow').getByRole('radio', { name: /^4 Strong/ }).check();
+  await expect(page.getByTestId('rubric-score')).toHaveText('4 / 20');
+  await expect(page.getByText('1 of 5 scored')).toBeVisible();
+  await expect(page.getByTestId('rubric-copy')).toBeDisabled();
+  await expect(page.getByRole('progressbar', { name: 'Points out of 20' })).toHaveAttribute('aria-valuenow', '4');
+});
+
+test('rubric: the keyboard scores the marked row and moves down, then a result', async ({ page }) => {
+  await page.goto('./#/rubric-calculator');
+  for (const key of ['4', '4', '2', '4', '4']) await page.keyboard.press(key);
+  await expect(row(page, 'A test that runs').getByRole('radio', { name: /^2 Developing/ })).toBeChecked();
+  await expect(page.getByTestId('rubric-score')).toHaveText('18 / 20');
   await expect(page.getByTestId('rubric-level')).toHaveText('Strong');
   await expect(page.getByTestId('rubric-next')).toContainText('Pair on a real test next week');
-  await expect(page.getByTestId('rubric-lowest')).toHaveText('Lowest: A real check.');
-  await expect(page.getByText(/Day 8/)).toBeVisible();
-  await expect(page.getByTestId('rubric-focus')).toContainText('to move from Developing to Proficient, at least one check that would fail if the feature broke');
+  await expect(page.getByTestId('rubric-lowest')).toHaveText('Lowest: A test that runs.');
+  await expect(page.getByTestId('rubric-focus')).toContainText('to move from Developing to Proficient, runs, and the learner can say what each step does');
+  await expect(page.getByText(/Day 8/)).toHaveCount(0);
+  // typing in a text box never scores
+  await page.getByLabel(/Trainer notes/).fill('3 things to say');
+  await expect(page.getByTestId('rubric-score')).toHaveText('18 / 20');
 });
 
 test('rubric: Load a Sample fills the scores, and Copy Trainer Summary copies a note with the trainer notes', async ({ page, context }) => {
@@ -162,25 +174,38 @@ test('rubric: Load a Sample fills the scores, and Copy Trainer Summary copies a 
   await page.goto('./#/rubric-calculator');
   await page.getByTestId('rubric-sample').click();
   await expect(page.getByTestId('rubric-level')).toHaveText('Proficient');
-  await expect(page.getByRole('img', { name: '15 out of 20' }).first()).toBeVisible();
+  await expect(page.getByTestId('rubric-score')).toHaveText('15 / 20');
+  await expect(row(page, 'A real check').getByRole('radio', { name: /^2 Developing/ })).toBeChecked();
   await page.getByLabel(/Trainer notes/).fill('Ask about the second check.');
   await page.getByTestId('rubric-copy').click();
   await expect(page.getByRole('status').filter({ hasText: /Copied|Select the text/ })).toBeVisible();
   const text = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
   if (text) { expect(text).toContain('Total: 15 out of 20 (Proficient)'); expect(text).toContain('Ask about the second check.'); }
-  await page.getByRole('button', { name: 'Start Over' }).click();
-  await expect(page.getByRole('heading', { name: /Choice of flow/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(page.getByTestId('rubric-score')).toHaveText('0 / 20');
+  await expect(row(page, 'Choice of flow').getByRole('radio', { checked: true })).toHaveCount(0);
 });
 
-test('rubric: not attempted gives no score; saved learners stay after a reload and the group note appears', async ({ page }) => {
+test('rubric: the toolbar holds the quick actions, and not attempted gives no score', async ({ page }) => {
   await page.goto('./#/rubric-calculator');
-  await page.getByLabel('The learner did not attempt the task').check();
+  const bar = page.getByRole('group', { name: 'Quick actions' });
+  await expect(bar.getByLabel('Not attempted', { exact: true })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Load a Sample' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Reset' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Day 10 Rubric Calculator');
+  await bar.getByLabel('Not attempted', { exact: true }).check();
   await expect(page.getByText('Not attempted. Write "Not attempted"')).toBeVisible();
-  await page.getByLabel('The learner did not attempt the task').uncheck();
+  await expect(row(page, 'Choice of flow').getByRole('radio').first()).toBeDisabled();
+  await page.keyboard.press('3');
+  await bar.getByLabel('Not attempted', { exact: true }).uncheck();
+  await expect(page.getByTestId('rubric-score')).toHaveText('0 / 20');
+});
+
+test('rubric: saved learners stay after a reload and the group note appears', async ({ page }) => {
+  await page.goto('./#/rubric-calculator');
   const learner = async (name, level) => {
-    for (let i = 0; i < 5; i++) {
-      await page.getByRole('radio', { name: new RegExp(`^${i === 3 ? 1 : level} `) }).check();
-      await page.getByRole('button', { name: i < 4 ? 'Next' : 'See the Result' }).click();
+    for (const [i, n] of ['Choice of flow', 'Prompt quality', 'A test that runs', 'A real check', 'Reading the result'].entries()) {
+      await row(page, n).getByRole('radio', { name: new RegExp(`^${i === 3 ? 1 : level} `) }).check();
     }
     await page.getByLabel('Learner name (optional)').fill(name);
     await page.getByRole('button', { name: 'Save Learner' }).click();
@@ -198,11 +223,22 @@ test('rubric: not attempted gives no score; saved learners stay after a reload a
   await expect(page.getByRole('heading', { name: /Saved learners/ })).toHaveCount(0);
 });
 
+test('rubric: four choices in a row on a wide screen, two by two on a phone, and nothing sticks out', async ({ page }) => {
+  await page.goto('./#/rubric-calculator');
+  await page.addStyleTag({ content: '*{font-family:"Courier New",monospace !important}' }); // a wide font, as on the CI machine
+  for (const [w, cols] of [[1440, 4], [1100, 4], [390, 2]]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    const tops = await row(page, 'Choice of flow').getByRole('radio').evaluateAll((els) => els.map((e) => Math.round(e.parentElement.getBoundingClientRect().top)));
+    expect(new Set(tops).size, `${w}px`).toBe(4 / cols);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${w}px`).toBeLessThanOrEqual(w);
+  }
+});
+
 // ---- the issue previewer ----
 test('issue: the preview follows the fields, flags a skipped section, switches to Markdown and copies', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   await page.goto('./#/release-issue-previewer');
-  await page.getByRole('button', { name: 'Fill In an Example' }).click();
+  await page.getByRole('group', { name: 'Quick actions' }).getByRole('button', { name: 'Load a Sample' }).click();
   await expect(page.getByRole('heading', { name: 'Enablement review: Add saved filters to the task list (PR #14)' })).toBeVisible();
   await expect(page.getByText('All three answers are filled in.')).toBeVisible();
   await page.getByLabel('Why it matters').fill('');
@@ -222,7 +258,12 @@ test('issue: the preview follows the fields, flags a skipped section, switches t
 // ---- the ticket checker ----
 test('ticket: examples, the Add buttons and the draft that stays', async ({ page }) => {
   await page.goto('./#/bug-ticket-checker');
-  await expect(page.getByText('Paste a ticket to check it.')).toBeVisible();
+  // The six parts show before a word is typed, each with an Add button.
+  await expect(page.getByTestId('ticket-score')).toHaveText('0 of 6 parts found');
+  await expect(page.locator('.parts li')).toHaveCount(6);
+  await expect(page.getByRole('button', { name: /^Add .* to the ticket$/ })).toHaveCount(6);
+  const bar = page.getByRole('group', { name: 'Quick actions' });
+  await expect(bar.getByRole('button')).toHaveText(['Load a Good Example', 'Load a Poor Example', 'Clear']);
   await page.getByRole('button', { name: 'Load a Poor Example' }).click();
   await expect(page.getByTestId('ticket-score')).toHaveText('1 of 6 parts found');
   await expect(page.getByTestId('part-expected')).toContainText('Expected result: Missing');
@@ -272,11 +313,12 @@ for (const s of SLUGS) {
       await run('about');
       await page.keyboard.press('Escape');
       if (s === 'rubric-calculator') {
-        for (let i = 0; i < 5; i++) { await page.getByRole('radio', { name: /^3 / }).check(); await page.getByRole('button', { name: i < 4 ? 'Next' : 'See the Result' }).click(); }
+        await page.getByTestId('rubric-sample').click();
+        await run('scored');
         await page.getByRole('button', { name: 'Save Learner' }).click();
-        await page.getByLabel('The learner did not attempt the task').check();
+        await page.getByLabel('Not attempted', { exact: true }).check();
       } else if (s === 'release-issue-previewer') {
-        await page.getByRole('button', { name: 'Fill In an Example' }).click();
+        await page.getByRole('button', { name: 'Load a Sample' }).click();
         await page.getByLabel('Why it matters').fill('');
         await run('preview');
         await page.getByRole('button', { name: 'Markdown' }).click();

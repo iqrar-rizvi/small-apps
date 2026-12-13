@@ -28,6 +28,16 @@ export function useCopy() {
   return [state, copy];
 }
 
+// The strip above every app: where you are on the left, the quick actions on the right.
+export function Bar({ meta, children }) {
+  return (
+    <div className="bar">
+      <nav className="crumbs" aria-label="Breadcrumb"><a href="#/">Small Apps</a><span aria-hidden="true">›</span><span aria-current="page">{meta.title}</span></nav>
+      <div className="actions" role="group" aria-label="Quick actions">{children}</div>
+    </div>
+  );
+}
+
 export function Ring({ value, max, label, size = 170 }) {
   const r = 54, c = 2 * Math.PI * r;
   return (
