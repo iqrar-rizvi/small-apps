@@ -308,3 +308,13 @@ test('on a phone the side menu becomes a bar at the bottom and the apps still op
   await expect(page.locator('h1')).toHaveText('Bug Ticket Completeness Checker');
   await expect(bar.getByRole('link', { name: 'Ticket' })).toHaveAttribute('aria-current', 'page');
 });
+
+test('the phone tab bar keeps clear of the home bar and browser bars', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/);
+  await page.setViewportSize({ width: 390, height: 800 });
+  const pad = await page.locator('.tabbar').evaluate((e) => getComputedStyle(e).paddingBottom);
+  expect(pad).toBe('0px'); // the safe-area inset is 0 in a desktop browser and grows on a phone with a home bar
+  // The last line of every page must not hide behind the bar.
+  expect(parseFloat(await page.evaluate(() => getComputedStyle(document.querySelector('main')).paddingBottom))).toBeGreaterThanOrEqual(90);
+});
