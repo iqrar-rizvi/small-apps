@@ -38,3 +38,19 @@ export function scoreRubric(scores, notAttempted = false) {
   const lowest = CRITERIA.filter((c, i) => scores[i] === low).map((c) => c.name);
   return { state: 'done', total, level: band.level, next: band.next, lowest, note: lowest.includes('A real check') ? DAY8 : '' };
 }
+
+const DAY8_GROUP = 'A real check is the lowest across the group. Add a short exercise to Day 8: break the app on purpose and see whether the test notices.';
+
+// results: saved learners, each with five scores. Counts how often each criterion is the lowest, as the trainer note asks.
+export function groupSummary(results) {
+  const full = results.filter((x) => scoreRubric(x.scores).state === 'done');
+  const counts = Object.fromEntries(CRITERIA.map((c) => [c.name, 0]));
+  for (const x of full) {
+    const low = Math.min(...x.scores);
+    CRITERIA.forEach((c, i) => { if (x.scores[i] === low) counts[c.name]++; });
+  }
+  const max = Math.max(0, ...Object.values(counts));
+  const top = max ? Object.keys(counts).filter((k) => counts[k] === max) : [];
+  const average = full.length ? full.reduce((a, x) => a + x.scores.reduce((p, q) => p + q, 0), 0) / full.length : 0;
+  return { count: full.length, counts, top, average: Math.round(average * 10) / 10, note: top.includes('A real check') ? DAY8_GROUP : '' };
+}

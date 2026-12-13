@@ -25,9 +25,11 @@ export function draftIssue(fields) {
   const title = clean(fields.title);
   const number = String(fields.number ?? '').replace(/\D/g, '');
   const missing = [];
+  const sections = [];
   const part = (key, label) => {
     const text = clean(fields[key]);
     if (!text) missing.push(label);
+    sections.push({ label, text: text || MISSING, missing: !text });
     return `### ${label}\n\n${text || MISSING}`;
   };
   const head = title && number ? `Enablement review: ${title} (PR #${number})` : title ? `Enablement review: ${title}` : 'Enablement review: (no pull request title yet)';
@@ -42,7 +44,7 @@ export function draftIssue(fields) {
     part('tell', 'What To Tell Customers'),
     `### Review Checklist\n\n${CHECKLIST.map((c) => `- [ ] ${c}`).join('\n')}`,
   ].join('\n\n');
-  return { title: head, body, missing };
+  return { title: head, body, missing, intro: [intro, 'This is a draft from the pull request. A person must check it before any guide changes.'], sections, checklist: CHECKLIST };
 }
 
 export const EXAMPLE = {

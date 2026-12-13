@@ -64,3 +64,13 @@ Expected: the saved filter is still in the filter menu.
 Actual: the menu is empty and the filter is gone.
 Severity: Medium, with a workaround (save it again).
 Evidence: screenshot attached, taken after step 3.`;
+
+// What the Add button puts in the box for a missing part.
+export const TEMPLATES = {
+  summary: 'Summary: ',
+  steps: 'Steps to reproduce:\n1. ',
+  expected: 'Expected: ',
+  actual: 'Actual: ',
+  severity: 'Severity: ',
+  evidence: 'Evidence: ',
+};

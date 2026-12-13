@@ -6,29 +6,32 @@
 - [How each app works](#how-each-app-works)
 - [Checks](#checks)
 - [Adding an app](#adding-an-app)
-- [Hosting](#hosting)
+- [Hosting and install](#hosting-and-install)
 
 ## Layout
 
 ```
-index.html                    the hub, one card per app
-apps/<slug>/index.html        page shell: title, note, a #root element, the source link
-apps/<slug>/logic.mjs         the rules: pure functions, no DOM, imported by the tests too
-apps/<slug>/view.mjs          builds the form into #root and wires events
-shared/apps.css               one stylesheet, Light and Dark, same colours as the portfolio
-shared/theme.js               theme toggle; uses the same "theme" key as the portfolio
-tests/apps.spec.js            rules, behaviour, accessibility, phone width, no outgoing requests
+index.html                         Vite entry
+src/main.jsx                       starts React and registers the service worker
+src/App.jsx                        the shell: header, menu, theme, hub and a small hash router
+src/ui.jsx                         shared pieces: saved state, theme, copy, score ring
+src/apps/<slug>/logic.mjs          the rules: plain functions, no React, imported by the tests too
+src/apps/<slug>/App.jsx            the screen for that app
+src/styles.css                     one stylesheet, Light and Dark, same colours as the portfolio
+src/img/                           the card pictures, the same ones the portfolio uses
+public/                            manifest, service worker, icons
+tests/apps.spec.js                 rules, behaviour, accessibility, phone width, no outgoing requests
 ```
 
-All links between files are relative, so the site works at the repository's own address (`/small-apps/`) and at the root of the local server.
+Apps are addressed by hash (`#/rubric-calculator`), so GitHub Pages needs no server rules. The site is built with the base `/small-apps/`.
 
 ## How each app works
 
 | App | Rule |
 |---|---|
-| Rubric Calculator | Five criteria scored 1 to 4. Total bands: 17 to 20 Strong, 13 to 16 Proficient, 9 to 12 Developing, 5 to 8 Beginning. Lowest criteria are named; the Day 8 note appears only when "A real check" is among them. "Did not attempt" gives no score. |
-| Issue Previewer | Title and number build the issue title. Each of the three sections is trimmed; an empty one becomes `_Missing in the pull request. Ask the author._`. The number keeps digits only. The checklist is fixed. |
-| Ticket Checker | Splits the ticket into labelled sections from a list of accepted labels per part. A part is found when its label has text. Steps also count as numbered lines (two or more), the summary as a first line of two words or more, evidence as a mention of a screenshot, video, attachment or log. Severity needs a level word (critical, blocker, high, medium, low, minor, major, trivial, S1 to S4, P1 to P4). |
+| Rubric Calculator | Five criteria scored 1 to 4. Total bands: 17 to 20 Strong, 13 to 16 Proficient, 9 to 12 Developing, 5 to 8 Beginning. Lowest criteria are named; the Day 8 note appears only when "A real check" is among them. "Did not attempt" gives no score. Saved learners are counted per lowest criterion, which gives the group note the guide asks for. |
+| Issue Previewer | Title and number build the issue title. Each of the three sections is trimmed; an empty one becomes `_Missing in the pull request. Ask the author._`. The number keeps digits only. The checklist is fixed. The same data feeds the Preview and the Markdown tabs. |
+| Ticket Checker | Splits the ticket into labelled sections from a list of accepted labels per part. A part is found when its label has text. Steps also count as numbered lines (two or more), the summary as a first line of two words or more, evidence as a mention of a screenshot, video, attachment or log. Severity needs a level word. The Add button appends the label for a missing part. |
 
 The Ticket Checker checks that each part is written down, not that it is any good. The page says so.
 
@@ -37,17 +40,19 @@ The Ticket Checker checks that each part is written down, not that it is any goo
 ```bash
 npm run check:pins    # every dependency has an exact version
 npm run check:names   # no employer names in any file
-npm test              # 40 tests in Chromium and Firefox
+npm test              # builds the site, serves it, and runs the tests in Chromium and Firefox
 ```
 
-The tests cover each rule at its edges, the page behaviour, axe in both themes with the page empty and filled in, 390px width, and that no request leaves the page. A deliberate break (removing the severity level check) makes the edge-case test fail.
+The tests cover each rule at its edges, the screens end to end (steps, keyboard, saved work after a reload, the Add button, copy), axe in both themes at the start and after use, 390px width, and that no request leaves the page. Deliberate breaks, each shown to fail and then put back: removing the severity level check, moving the Proficient band edge, removing the whitespace trimming, and counting every criterion as lowest in the group view.
+
+One Firefox quirk: closing a page that has several history entries can crash the browser context, so the hub test ends on a blank page.
 
 ## Adding an app
 
-1. Copy a folder under `apps/`, write `logic.mjs` first and its tests next.
-2. Add the card to `index.html` and the page to the tests list.
+1. Add `src/apps/<slug>/logic.mjs` and its tests first, then `App.jsx`.
+2. Add it to the list in `src/App.jsx` with a picture in `src/img/`.
 3. Add its detail page to the portfolio, with a picture, and link both ways.
 
-## Hosting
+## Hosting and install
 
-The site is served by GitHub Pages from the main branch at `https://iqrar-rizvi.github.io/small-apps/`.
+GitHub Pages serves the built `dist` folder at `https://iqrar-rizvi.github.io/small-apps/`. The deploy job in CI runs only on main and only after the checks pass. A web manifest and a small service worker (`public/sw.js`) let a phone or desktop install it, and open it again with no network. Drafts and saved learners live in the browser's local storage on that device.

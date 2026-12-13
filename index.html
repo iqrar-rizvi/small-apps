@@ -4,24 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Small Apps | Iqrar Rizvi</title>
+<meta name="description" content="Small tools for trainers, enablement owners and testers. Each runs in the browser, saves nothing off your device, and has tests.">
 <meta name="theme-color" content="#0f1115">
+<link rel="icon" href="/small-apps/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/small-apps/manifest.webmanifest">
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<link rel="stylesheet" href="shared/apps.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to Content</a>
-<header class="bar"><a class="pill pill-white" href="https://iqrar-rizvi.github.io/#apps">&larr; Portfolio</a><span class="grow"></span><button class="icon-btn" id="theme" type="button" aria-label="Switch to Dark Mode"></button></header>
-<main id="main">
-<h1>Small Apps</h1>
-<p class="note">Built with Claude and reviewed by me. Every example is invented, and nothing you type leaves this page.</p>
-<p>Small browser tools that go with my training, enablement and testing work. Each one runs on the page, with no account, and has tests.</p>
-<ul class="cards">
-<li><a href="apps/rubric-calculator/"><b>Day 10 Rubric Calculator</b><span>Score the five criteria from the Day 10 practical round and see the level and the next step.</span></a></li>
-<li><a href="apps/release-issue-previewer/"><b>Release-to-KB Issue Previewer</b><span>Fill in the three answers a pull request asks for and preview the review issue the workflow would open.</span></a></li>
-<li><a href="apps/bug-ticket-checker/"><b>Bug Ticket Completeness Checker</b><span>Paste a draft bug ticket and see which of the six parts are there and which are missing.</span></a></li>
-</ul>
-</main>
-<footer><span>Built with help from Claude Code, using plain HTML, CSS and a little JavaScript.</span> <span>© 2026 Iqrar Rizvi. All rights reserved.</span></footer>
-<script src="shared/theme.js"></script>
+<div id="root"></div>
+<noscript><p style="padding:24px;font-family:sans-serif">These apps need JavaScript to run in your browser.</p></noscript>
+<script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

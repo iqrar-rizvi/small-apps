@@ -3,14 +3,23 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Small browser tools for training, enablement and testing work. Plain HTML, CSS and JavaScript, no build step.",
+  "description": "Small tools for trainers, enablement owners and testers, built with React and Vite and served as static files.",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "check:pins": "node scripts/check-pins.mjs",
     "check:names": "node scripts/scan-names.mjs",
-    "test": "npx playwright test"
+    "test": "playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",
-    "@playwright/test": "1.56.1"
+    "@playwright/test": "1.56.1",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.2"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
