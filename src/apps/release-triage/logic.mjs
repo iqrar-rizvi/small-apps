@@ -5,7 +5,7 @@ export const META = {
   title: 'Release-to-KB Triage Checklist',
   intro: 'Paste a short release summary, pick who is affected, and get the release note, KB update, support macro and training note it needs.',
   how: 'The checklist follows who is affected and what kind of change it is. Nothing is sent anywhere.',
-  source: { label: 'Success Enablement Playbook', href: 'https://iqrar-rizvi.github.io/enablement/playbook/' },
+  source: { label: 'Release-to-Knowledge-Base Workflow', href: 'https://iqrar-rizvi.github.io/enablement/release-to-kb/' },
 };
 
 export const AUDIENCES = [

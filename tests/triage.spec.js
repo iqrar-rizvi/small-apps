@@ -131,3 +131,10 @@ test('on a phone the panes stack and Copy Markdown stays in reach while the chec
   expect(y).toBeGreaterThanOrEqual(0);
   expect(y).toBeLessThan(80);
 });
+
+test('the About box links to the detail page on the portfolio and to the page the app is based on', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  await page.getByRole('button', { name: 'About' }).click();
+  await expect(page.getByRole('link', { name: /How it decides/ })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/apps/release-triage/');
+  await expect(page.getByRole('link', { name: 'Release-to-Knowledge-Base Workflow' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/enablement/release-to-kb/');
+});

@@ -116,6 +116,7 @@ export default function App() {
             <p>{app.meta.intro}</p>
             <p>{app.meta.how}</p>
             <p>Based on <a href={app.meta.source.href}>{app.meta.source.label}</a>.</p>
+            <p><a href={`${SITE}/apps/${app.meta.slug}/`}>How it decides, how it was checked and its limits</a></p>
           </>
         ) : <p>Small tools that go with my training, enablement and testing work. Each one has tests for every rule it applies.</p>}
         <div className="row"><button type="button" className="btn" autoFocus onClick={() => about.current.close()}>Close</button></div>
