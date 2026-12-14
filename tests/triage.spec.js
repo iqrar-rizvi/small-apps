@@ -32,6 +32,14 @@ test('the Markdown lists what to do with a box each, then what to skip and why',
   expect(triage('Fixed a bug.', ['customers']).markdown).toContain('Say what was wrong');
   expect(triage('New thing.', ['customers', 'support']).markdown).toMatch(/## Skip\n- Nothing to skip\.|## Skip\n- Training note/);
 });
+test('no Do line says the same thing twice, for any kind of change', () => {
+  for (const s of ['Reminders can now be snoozed.', 'Fixed a bug.', 'The old export is removed.', 'Sync runs at 2 a.m.']) {
+    for (const i of triage(s, ['customers', 'support', 'ops']).items) {
+      expect(i.start.match(/one sentence/gi) ?? []).toHaveLength(i.id === 'note' ? 1 : 0);
+    }
+  }
+  expect(triage('Reminders can now be snoozed.', ['customers']).markdown).toContain('Do: Keep it to one sentence. Say where to find it and what it does.');
+});
 test('a long first sentence is shortened in the title only', () => {
   const r = triage(`${'word '.repeat(40)}end.`, ['ops']);
   expect(r.markdown.split('\n')[0].length).toBeLessThanOrEqual(100);
