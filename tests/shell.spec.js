@@ -5,7 +5,7 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('h1')).toHaveText('All Apps');
+  await expect(page.locator('h1')).toHaveText('Small Tools for Training and Support');
   await expect(page.locator('.cards li')).toHaveCount(1);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
@@ -28,7 +28,7 @@ for (const slug of PARKED) {
     await expect(page.getByTestId('parked')).toContainText('Parked for now');
     await expect(page.getByTestId('not-found')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to All Apps' }).click();
-    await expect(page.locator('h1')).toHaveText('All Apps');
+    await expect(page.locator('h1')).toHaveText('Small Tools for Training and Support');
     await expect(page.locator('.cards li')).toHaveCount(1);
   });
 }
@@ -38,7 +38,7 @@ test('a route that does not exist shows a way back instead of a blank page', asy
   await expect(page.getByTestId('not-found')).toContainText('That app does not exist');
   await expect(page.locator('h1')).toHaveText('App not found');
   await page.getByRole('link', { name: 'Back to All Apps' }).click();
-  await expect(page.locator('h1')).toHaveText('All Apps');
+  await expect(page.locator('h1')).toHaveText('Small Tools for Training and Support');
 });
 
 test('the theme choice is remembered between visits', async ({ page }) => {
@@ -84,6 +84,8 @@ test('a left panel like the portfolio, one title, and a footer with the copyrigh
   await expect(page.locator('.foot')).toContainText('© 2026 Iqrar Rizvi. All rights reserved.');
   const foot = await page.locator('.foot').boundingBox();
   expect(foot.x).toBe(280);
+  expect(foot.height).toBeLessThan(50);
+  expect(Math.abs(800 - (foot.y + foot.height))).toBeLessThan(3);
 });
 
 test('the hub shows each app as a tablet style tile with an icon, a name and one short line', async ({ page }) => {
@@ -93,7 +95,7 @@ test('the hub shows each app as a tablet style tile with an icon, a name and one
   await expect(tile.locator('img')).toHaveCount(0);
   await expect(tile.locator('b')).toHaveText('Release-to-KB Triage Checklist');
   await expect(tile.locator('.d')).toHaveText('Paste a release. See what to write.');
-  await expect(page.locator('.lead')).toHaveText(/^Small tools for training and support work\./);
+  await expect(page.locator('.lead')).toHaveText('Each one runs in your browser. Your work stays on this device.');
 });
 
 test('on a phone the panel becomes a strip at the top, and nothing sticks out', async ({ page }) => {

@@ -4,6 +4,7 @@ import Triage from './apps/release-triage/App.jsx';
 import { META as triageMeta } from './apps/release-triage/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
+export const HUB = 'Small Tools for Training and Support';
 export const NOTE = 'Built with Claude and reviewed by me. Every example is invented, and nothing you type leaves this device.';
 
 const Icon = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{d}</svg>;
@@ -43,7 +44,7 @@ export default function App() {
   const unknown = Boolean(slug) && !app && !parked;
   const about = useRef();
   const first = useRef(true);
-  const title = app ? app.meta.title : unknown ? 'App not found' : parked ? 'Parked for Now' : 'All Apps';
+  const title = app ? app.meta.title : unknown ? 'App not found' : parked ? 'Parked for Now' : HUB;
   useEffect(() => {
     document.title = `${title} | Iqrar Rizvi`;
     if (first.current) { first.current = false; return; }
@@ -87,7 +88,7 @@ export default function App() {
           ) : app ? <app.Comp /> : (
             APPS.length ? (
               <>
-                <p className="lead">Small tools for training and support work. Each one runs in your browser and keeps your work on this device.</p>
+                <p className="lead">Each one runs in your browser. Your work stays on this device.</p>
                 <ul className="cards">
                   {APPS.map(({ meta, icon, blurb }) => (
                     <li key={meta.slug}><a href={`#/${meta.slug}`}><span className="tile"><Icon d={ICONS[icon]} /></span><b>{meta.title}</b><span className="d">{blurb}</span></a></li>
