@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { META, draftIssue, EXAMPLE } from './logic.mjs';
-import { Bar, useCopy, useStored } from '../../ui.jsx';
+import { Bar, useCopy, useStored } from '../../../src/ui.jsx';
 
 const EMPTY = { title: '', number: '', changed: '', why: '', tell: '', noTell: false };
 

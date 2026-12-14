@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { META, checkTicket, GOOD, POOR, TEMPLATES } from './logic.mjs';
-import { Bar, Ring, useStored } from '../../ui.jsx';
+import { Bar, Ring, useStored } from '../../../src/ui.jsx';
 
 const WORDS = { ok: 'Found', missing: 'Missing', empty: 'Label found, nothing written', 'no-level': 'Found, but no level given' };
 

@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { scoreRubric, groupSummary, focusNext, trainerSummary, SAMPLE, CRITERIA } from '../src/apps/rubric-calculator/logic.mjs';
-import { draftIssue, EXAMPLE, MISSING, NO_CUSTOMER } from '../src/apps/release-issue-previewer/logic.mjs';
-import { checkTicket, GOOD, POOR, TEMPLATES } from '../src/apps/bug-ticket-checker/logic.mjs';
+import { scoreRubric, groupSummary, focusNext, trainerSummary, SAMPLE, CRITERIA } from '../apps/rubric-calculator/logic.mjs';
+import { draftIssue, EXAMPLE, MISSING, NO_CUSTOMER } from '../apps/release-issue-previewer/logic.mjs';
+import { checkTicket, GOOD, POOR, TEMPLATES } from '../apps/bug-ticket-checker/logic.mjs';
 
 const SLUGS = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-checker'];
 

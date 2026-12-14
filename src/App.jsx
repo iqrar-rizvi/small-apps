@@ -1,14 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from './ui.jsx';
-import Rubric from './apps/rubric-calculator/App.jsx';
-import Issue from './apps/release-issue-previewer/App.jsx';
-import Ticket from './apps/bug-ticket-checker/App.jsx';
-import rubricImg from './img/rubric-calculator.svg';
-import issueImg from './img/release-issue-previewer.svg';
-import ticketImg from './img/bug-ticket-checker.svg';
-import { META as rubric } from './apps/rubric-calculator/logic.mjs';
-import { META as issue } from './apps/release-issue-previewer/logic.mjs';
-import { META as ticket } from './apps/bug-ticket-checker/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
 export const NOTE = 'Built with Claude and reviewed by me. Every example is invented, and nothing you type leaves this device.';
@@ -26,11 +17,12 @@ const ICONS = {
   logo: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><path d="M16.5 13v7M13 16.5h7" /></>,
 };
 
-const APPS = [
-  { meta: rubric, Comp: Rubric, img: rubricImg, icon: 'rubric', short: 'Rubric', menu: 'Rubric Calculator' },
-  { meta: issue, Comp: Issue, img: issueImg, icon: 'issue', short: 'Issue', menu: 'KB Issue Previewer' },
-  { meta: ticket, Comp: Ticket, img: ticketImg, icon: 'ticket', short: 'Ticket', menu: 'Bug Ticket Checker' },
-];
+// The apps shown in the hub and the menu. Each entry is { meta: { slug, title, intro, how, source }, Comp, img, icon, short, menu }.
+// The first three apps are parked: their code is kept in /archive and nothing here imports it.
+const APPS = [];
+
+// Routes of parked apps show a calm page instead of a blank one or an error.
+const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-checker'];
 
 function useSlug() {
   const read = () => location.hash.replace(/^#\/?/, '').split('?')[0];
@@ -43,11 +35,12 @@ export default function App() {
   const slug = useSlug();
   const [theme, toggle] = useTheme();
   const app = APPS.find((a) => a.meta.slug === slug);
-  const unknown = Boolean(slug) && !app;
+  const parked = !app && PARKED.includes(slug);
+  const unknown = Boolean(slug) && !app && !parked;
   const h1 = useRef();
   const about = useRef();
   const first = useRef(true);
-  const title = app ? app.meta.title : unknown ? 'App not found' : 'Small Apps';
+  const title = app ? app.meta.title : unknown ? 'App not found' : parked ? 'Parked for Now' : 'Small Apps';
   useEffect(() => {
     document.title = `${title} | Iqrar Rizvi`;
     if (first.current) { first.current = false; return; }
@@ -69,7 +62,7 @@ export default function App() {
           </ul>
         </nav>
         <div className="side-foot">
-          <a href={`${SITE}/#apps`}><Icon d={ICONS.back} />Portfolio</a>
+          <a href={`${SITE}/`}><Icon d={ICONS.back} />Portfolio</a>
           <button type="button" onClick={toggle}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} />{label}</button>
           <p className="saved-dot"><i aria-hidden="true" />Saved on this device only</p>
         </div>
@@ -83,28 +76,44 @@ export default function App() {
           <button type="button" className="btn ghost small mobile-only-theme" onClick={toggle} aria-label={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
         </header>
         <main id="main">
-          {unknown ? (
+          {parked ? (
+            <section className="card" data-testid="parked">
+              <h2>Parked for now</h2>
+              <p>This app is resting while a new set of tools is designed.</p>
+              <div className="row"><a className="btn" href="#/">Back to Small Apps</a></div>
+            </section>
+          ) : unknown ? (
             <section className="card" data-testid="not-found">
               <h2>That app does not exist</h2>
               <p>There is no app at <code>#/{slug}</code>. Pick one from the menu, or go back to the hub.</p>
               <div className="row"><a className="btn" href="#/">Back to All Apps</a></div>
             </section>
           ) : app ? <app.Comp /> : (
-            <>
-              <p className="lead">Pick an app. Each one runs in your browser, keeps your work on this device, and can be installed like any other app.</p>
-              <ul className="cards">
-                {APPS.map(({ meta, img }) => (
-                  <li key={meta.slug}><a href={`#/${meta.slug}`}><img src={img} alt="" width="1200" height="630" /><div className="t"><b>{meta.title}</b><span>{meta.intro}</span></div></a></li>
-                ))}
-              </ul>
-            </>
+            APPS.length ? (
+              <>
+                <p className="lead">Pick an app. Each one runs in your browser, keeps your work on this device, and can be installed like any other app.</p>
+                <ul className="cards">
+                  {APPS.map(({ meta, img }) => (
+                    <li key={meta.slug}><a href={`#/${meta.slug}`}><img src={img} alt="" width="1200" height="630" /><div className="t"><b>{meta.title}</b><span>{meta.intro}</span></div></a></li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <section className="card" data-testid="hub-empty">
+                <h2>A new set of tools is on the way</h2>
+                <p>Small tools for enablement, training and operations work, each on one screen. They run in your browser and keep your work on this device.</p>
+                <div className="row"><a className="btn" href={`${SITE}/`}>Back to the Portfolio</a></div>
+              </section>
+            )
           )}
         </main>
       </div>
 
-      <nav className="tabbar" aria-label="Apps, small screens">
-        {links.map((l) => <a key={l.slug} href={`#/${l.slug}`} aria-current={l.slug === slug ? 'page' : undefined}><Icon d={ICONS[l.icon]} />{l.short}</a>)}
-      </nav>
+      {APPS.length > 0 && (
+        <nav className="tabbar" aria-label="Apps, small screens">
+          {links.map((l) => <a key={l.slug} href={`#/${l.slug}`} aria-current={l.slug === slug ? 'page' : undefined}><Icon d={ICONS[l.icon]} />{l.short}</a>)}
+        </nav>
+      )}
 
       <dialog ref={about} aria-labelledby="about-t" onClick={(e) => { if (e.target === about.current) about.current.close(); }}>
         <h2 id="about-t">About {title}</h2>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { META, CRITERIA, LEVEL_NAMES, scoreRubric, groupSummary, focusNext, trainerSummary, SAMPLE } from './logic.mjs';
-import { Bar, useCopy, useStored } from '../../ui.jsx';
+import { Bar, useCopy, useStored } from '../../../src/ui.jsx';
 
 const BLANK = [null, null, null, null, null];
 
