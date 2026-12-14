@@ -42,46 +42,39 @@ export default function App() {
   const app = APPS.find((a) => a.meta.slug === slug);
   const parked = !app && PARKED.includes(slug);
   const unknown = Boolean(slug) && !app && !parked;
-  const h1 = useRef();
   const about = useRef();
   const first = useRef(true);
   const title = app ? app.meta.title : unknown ? 'App not found' : parked ? 'Parked for Now' : 'Small Apps';
   useEffect(() => {
     document.title = `${title} | Iqrar Rizvi`;
     if (first.current) { first.current = false; return; }
-    h1.current?.focus();
+    document.querySelector('main h1')?.focus();
     scrollTo(0, 0);
   }, [slug, title]);
   const label = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
   const links = [{ slug: '', title: 'All Apps', icon: 'home', short: 'Home' }, ...APPS.map((a) => ({ slug: a.meta.slug, title: a.menu, icon: a.icon, short: a.short }))];
   return (
     <div className="shell">
-      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); h1.current?.focus(); }}>Skip to Content</a>
-      <aside className="side">
-        <a className="logo" href="#/"><span className="logo-mark"><Icon d={ICONS.logo} /></span>Small Apps</a>
-        <nav aria-label="Apps">
-          <ul className="menu">
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.querySelector('main h1')?.focus(); }}>Skip to Content</a>
+      <header className="topnav">
+        <a className="brand" href="#/"><span className="logo-mark"><Icon d={ICONS.logo} /></span>Small Apps</a>
+        <nav className="switcher" aria-label="Apps">
+          <ul>
             {links.map((l) => (
-              <li key={l.slug}><a href={`#/${l.slug}`} aria-current={l.slug === slug ? 'page' : undefined}><Icon d={ICONS[l.icon]} />{l.title}</a></li>
+              <li key={l.slug}><a href={`#/${l.slug}`} aria-current={l.slug === slug ? 'page' : undefined}>{l.title}</a></li>
             ))}
           </ul>
         </nav>
-        <div className="side-foot">
-          <a href={`${SITE}/`}><Icon d={ICONS.back} />Portfolio</a>
-          <button type="button" onClick={toggle}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} />{label}</button>
-          <p className="saved-dot"><i aria-hidden="true" />Saved on this device only</p>
+        <div className="nav-right">
+          <button type="button" onClick={() => about.current.showModal()}>About</button>
+          <button type="button" onClick={toggle} aria-label={label} title={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
+          <a href={`${SITE}/`}><Icon d={ICONS.back} /><span className="pf">Portfolio</span></a>
         </div>
-      </aside>
+      </header>
 
-      <div className="work">
-        <header className="toolbar">
-          <h1 ref={h1} tabIndex={-1}>{title}</h1>
-          <span className="grow" />
-          <button type="button" className="btn ghost small" onClick={() => about.current.showModal()}>About</button>
-          <button type="button" className="btn ghost small mobile-only-theme" onClick={toggle} aria-label={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
-        </header>
-        <main id="main">
-          {parked ? (
+      <main id="main">
+        {!app && <h1 className="page-h" tabIndex={-1}>{title}</h1>}
+        {parked ? (
             <section className="card" data-testid="parked">
               <h2>Parked for now</h2>
               <p>This app is resting while a new set of tools is designed.</p>
@@ -111,14 +104,9 @@ export default function App() {
               </section>
             )
           )}
-        </main>
-      </div>
+      </main>
+      <footer className="foot"><p className="saved-dot"><i aria-hidden="true" />Saved on this device only</p></footer>
 
-      {APPS.length > 0 && (
-        <nav className="tabbar" aria-label="Apps, small screens">
-          {links.map((l) => <a key={l.slug} href={`#/${l.slug}`} aria-current={l.slug === slug ? 'page' : undefined}><Icon d={ICONS[l.icon]} />{l.short}</a>)}
-        </nav>
-      )}
 
       <dialog ref={about} aria-labelledby="about-t" onClick={(e) => { if (e.target === about.current) about.current.close(); }}>
         <h2 id="about-t">About {title}</h2>
@@ -128,7 +116,6 @@ export default function App() {
             <p>{app.meta.intro}</p>
             <p>{app.meta.how}</p>
             <p>Based on <a href={app.meta.source.href}>{app.meta.source.label}</a>.</p>
-            <p><a href={`${SITE}/apps/${app.meta.slug}/`}>How it decides, how it was checked and its limits</a></p>
           </>
         ) : <p>Small tools that go with my training, enablement and testing work. Each one has tests for every rule it applies.</p>}
         <div className="row"><button type="button" className="btn" autoFocus onClick={() => about.current.close()}>Close</button></div>

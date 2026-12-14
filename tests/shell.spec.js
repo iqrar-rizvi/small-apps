@@ -16,7 +16,7 @@ test('the hub shows no parked app, no card and no broken link', async ({ page })
 
 test('the portfolio link goes to the portfolio home page', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.side-foot a').first()).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/');
+  await expect(page.locator('.topnav').getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/');
 });
 
 for (const slug of PARKED) {
@@ -60,12 +60,23 @@ test('the About box opens and closes, and the page sends nothing out', async ({ 
   expect(out).toEqual([]);
 });
 
-test('on a phone the side menu becomes a bar at the bottom, and nothing sticks out', async ({ page }) => {
+test('there is one slim top bar, no side menu and no repeated title, and the footer line is quiet', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  expect((await page.locator('.topnav').boundingBox()).height).toBe(56);
+  await expect(page.locator('.side, .tabbar, .toolbar')).toHaveCount(0);
+  await expect(page.locator('h1')).toHaveCount(1);
+  // The title is written once on the page; the About box is closed, so its heading is not on screen.
+  const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && e.textContent.includes('Release-to-KB Triage Checklist')).length);
+  expect(shown).toBe(1);
+  await expect(page.locator('.crumbs')).toContainText('Small Apps');
+  await expect(page.locator('.foot')).toContainText('Saved on this device only');
+});
+
+test('on a phone the top bar keeps the switcher in reach, and nothing sticks out', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./');
-  await expect(page.locator('.side')).toBeHidden();
-  await expect(page.locator('.tabbar a')).toHaveCount(2);
-  await page.locator('.tabbar').getByRole('link', { name: 'Triage' }).click();
+  await expect(page.locator('.side, .tabbar')).toHaveCount(0);
+  await page.locator('.switcher').getByRole('link', { name: 'Release Triage' }).click();
   await expect(page.locator('h1')).toHaveText('Release-to-KB Triage Checklist');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

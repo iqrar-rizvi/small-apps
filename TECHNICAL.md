@@ -14,14 +14,14 @@
 ```
 index.html                         Vite entry
 src/main.jsx                       starts React and registers the service worker
-src/App.jsx                        the shell: side menu (tab bar on a phone once there are apps), toolbar, About box, hub and a small hash router with a parked card and a not-found card
-src/ui.jsx                         shared pieces: saved state, theme, copy, the top bar, score ring
+src/App.jsx                        the shell: one 56px top bar (brand, app switcher, About, theme, Portfolio), a centred workspace up to 1120px, a quiet footer line, the hub and a small hash router with a parked card and a not-found card
+src/ui.jsx                         shared pieces: saved state, theme, copy, the workspace header (breadcrumb with the page title, then the quick actions), score ring
 src/apps/<slug>/                   where a live app goes: logic.mjs (the rules, plain functions) and App.jsx (the screen)
 src/styles.css                     one stylesheet, Light and Dark, same colours as the portfolio
 src/img/                           the card pictures of live apps
 public/                            manifest, service worker, icons
 tests/triage.spec.js               the checklist rules, the screen, accessibility, phone width, no outgoing requests
-tests/shell.spec.js                the hub, parked and unknown routes, theme, About box, install, accessibility, phone width, no outgoing requests
+tests/shell.spec.js                the top bar and footer, the hub, parked and unknown routes, theme, About box, install, accessibility, phone width, no outgoing requests
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
 ```
 
@@ -33,7 +33,7 @@ Four pieces of writing, each needed by certain readers: the release note (custom
 
 ## Parked Apps
 
-The Rubric Calculator, Release-to-KB Issue Previewer and Bug Ticket Completeness Checker are parked in `archive/`. The shell keeps a `PARKED` list of their slugs, so an old link such as `#/rubric-calculator` shows "Parked for now" with a link back to Small Apps, while a slug that never existed still shows "App not found". The hub shows one calm card until new apps are listed, and the phone tab bar appears only when there is more than the home link.
+The Rubric Calculator, Release-to-KB Issue Previewer and Bug Ticket Completeness Checker are parked in `archive/`. The shell keeps a `PARKED` list of their slugs, so an old link such as `#/rubric-calculator` shows "Parked for now" with a link back to Small Apps, while a slug that never existed still shows "App not found". The hub shows one calm card until new apps are listed,.
 
 To bring one back: move its folder to `src/apps/`, its picture to `src/img/`, fix the `../../../src/ui.jsx` import to `../../ui.jsx`, add it to `APPS`, remove its slug from `PARKED`, and move its tests back to `tests/` (fixing the import path).
 

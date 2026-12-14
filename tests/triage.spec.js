@@ -98,3 +98,36 @@ for (const scheme of ['light', 'dark']) {
     await run();
   });
 }
+
+// ---- the layout ----
+test('two panes split about 41 and 59 with one hairline between, heading and Copy on one line, items split by hairlines', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./#/release-triage');
+  const box = (sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  const a = await box('.pane.in'), b = await box('.pane.out'), main = await box('main');
+  expect(main.w).toBeLessThanOrEqual(1120);
+  expect(a.w / (a.w + b.w)).toBeGreaterThan(0.39);
+  expect(a.w / (a.w + b.w)).toBeLessThan(0.43);
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+  expect(Math.abs(a.h - b.h)).toBeLessThan(1);
+  expect(parseFloat(await page.locator('.pane.out').evaluate((e) => getComputedStyle(e).borderLeftWidth))).toBeGreaterThan(0.5);
+  expect(await page.locator('.pane.in').evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
+  const h = await box('#out'), c = await page.getByRole('button', { name: 'Copy Markdown' }).evaluate((e) => { const r = e.getBoundingClientRect(); return r.y + r.height / 2; });
+  expect(Math.abs(h.y + h.h / 2 - c)).toBeLessThan(2);
+  expect(await page.locator('.pane-h h2').first().evaluate((e) => getComputedStyle(e).fontSize)).toBe(await page.locator('#out').evaluate((e) => getComputedStyle(e).fontSize));
+  const lines = await page.locator('.tri li').evaluateAll((l) => l.map((e) => getComputedStyle(e).borderTopWidth));
+  expect(lines.map(parseFloat).every((w) => w > 0.5 && w <= 1)).toBe(true);
+  expect(lines).toHaveLength(4);
+  expect(await page.locator('.card').count()).toBe(0);
+});
+test('on a phone the panes stack and Copy Markdown stays in reach while the checklist scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('./#/release-triage');
+  const a = await page.locator('.pane.in').boundingBox(), b = await page.locator('.pane.out').boundingBox();
+  expect(b.y).toBeGreaterThan(a.y + a.height - 1);
+  await page.getByTestId('triage-training').scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 400);
+  const y = (await page.getByRole('button', { name: 'Copy Markdown' }).boundingBox()).y;
+  expect(y).toBeGreaterThanOrEqual(0);
+  expect(y).toBeLessThan(80);
+});
