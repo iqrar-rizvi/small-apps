@@ -5,18 +5,19 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('h1')).toHaveText('Small Apps');
+  await expect(page.locator('h1')).toHaveText('All Apps');
   await expect(page.locator('.cards li')).toHaveCount(1);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|draft|wip/i)).toHaveCount(0);
-  // The menu holds the way home and the live apps only.
-  await expect(page.getByRole('navigation', { name: 'Apps' }).locator('a')).toHaveText(['All Apps', 'Release Triage']);
+  // The left panel holds the hub, the portfolio and the live apps only.
+  await expect(page.getByRole('navigation', { name: 'Apps' }).locator('a')).toHaveText(['All Apps', 'Portfolio', 'Release Triage']);
+  await expect(page.getByText('Small Apps')).toHaveCount(0);
 });
 
 test('the portfolio link goes to the portfolio home page', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.topnav').getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/');
+  await expect(page.locator('.rail').getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/');
 });
 
 for (const slug of PARKED) {
@@ -26,8 +27,8 @@ for (const slug of PARKED) {
     await expect(page).toHaveTitle('Parked for Now | Iqrar Rizvi');
     await expect(page.getByTestId('parked')).toContainText('Parked for now');
     await expect(page.getByTestId('not-found')).toHaveCount(0);
-    await page.getByRole('link', { name: 'Back to Small Apps' }).click();
-    await expect(page.locator('h1')).toHaveText('Small Apps');
+    await page.getByRole('link', { name: 'Back to All Apps' }).click();
+    await expect(page.locator('h1')).toHaveText('All Apps');
     await expect(page.locator('.cards li')).toHaveCount(1);
   });
 }
@@ -37,7 +38,7 @@ test('a route that does not exist shows a way back instead of a blank page', asy
   await expect(page.getByTestId('not-found')).toContainText('That app does not exist');
   await expect(page.locator('h1')).toHaveText('App not found');
   await page.getByRole('link', { name: 'Back to All Apps' }).click();
-  await expect(page.locator('h1')).toHaveText('Small Apps');
+  await expect(page.locator('h1')).toHaveText('All Apps');
 });
 
 test('the theme choice is remembered between visits', async ({ page }) => {
@@ -60,24 +61,48 @@ test('the About box opens and closes, and the page sends nothing out', async ({ 
   expect(out).toEqual([]);
 });
 
-test('there is one slim top bar, no side menu and no repeated title, and the footer line is quiet', async ({ page }) => {
+test('a left panel like the portfolio, one title, and a footer with the copyright', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./#/release-triage');
-  expect((await page.locator('.topnav').boundingBox()).height).toBe(56);
-  await expect(page.locator('.side, .tabbar, .toolbar')).toHaveCount(0);
+  const rail = await page.locator('.rail').boundingBox();
+  expect([rail.x, rail.width, Math.round(rail.height)]).toEqual([0, 280, 800]);
+  await expect(page.locator('.topnav, .side, .tabbar, .toolbar')).toHaveCount(0);
+  // The theme button sits on the same line as the name at the top of the panel.
+  const brand = await page.locator('.rail .brand').boundingBox();
+  const theme = await page.locator('.rail .icon-btn').boundingBox();
+  expect(Math.abs((brand.y + brand.height / 2) - (theme.y + theme.height / 2))).toBeLessThan(6);
+  expect(theme.x).toBeGreaterThan(brand.x + brand.width);
+  // Portfolio and About come first, then the apps.
+  const y = async (name) => (await page.locator('.rail').getByText(name, { exact: true }).first().boundingBox()).y;
+  expect(await y('Portfolio')).toBeLessThan(await y('About'));
+  expect(await y('About')).toBeLessThan(await y('Release Triage'));
   await expect(page.locator('h1')).toHaveCount(1);
-  // The title is written once on the page; the About box is closed, so its heading is not on screen.
   const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && e.textContent.includes('Release-to-KB Triage Checklist')).length);
   expect(shown).toBe(1);
-  await expect(page.locator('.crumbs')).toContainText('Small Apps');
+  await expect(page.locator('.crumbs')).toContainText('All Apps');
   await expect(page.locator('.foot')).toContainText('Saved on this device only');
+  await expect(page.locator('.foot')).toContainText('© 2026 Iqrar Rizvi. All rights reserved.');
+  const foot = await page.locator('.foot').boundingBox();
+  expect(foot.x).toBe(280);
 });
 
-test('on a phone the top bar keeps the switcher in reach, and nothing sticks out', async ({ page }) => {
+test('the hub shows each app as a tablet style tile with an icon, a name and one short line', async ({ page }) => {
+  await page.goto('./');
+  const tile = page.locator('.cards li').first();
+  await expect(tile.locator('.tile svg')).toHaveCount(1);
+  await expect(tile.locator('img')).toHaveCount(0);
+  await expect(tile.locator('b')).toHaveText('Release-to-KB Triage Checklist');
+  await expect(tile.locator('.d')).toHaveText('Paste a release. See what to write.');
+  await expect(page.locator('.lead')).toHaveText(/^Small tools for training and support work\./);
+});
+
+test('on a phone the panel becomes a strip at the top, and nothing sticks out', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./');
-  await expect(page.locator('.side, .tabbar')).toHaveCount(0);
-  await page.locator('.switcher').getByRole('link', { name: 'Release Triage' }).click();
+  await expect(page.locator('.side, .tabbar, .topnav')).toHaveCount(0);
+  await page.locator('.rail').getByRole('link', { name: 'Release Triage' }).click();
   await expect(page.locator('h1')).toHaveText('Release-to-KB Triage Checklist');
+  expect((await page.locator('.rail').boundingBox()).y).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

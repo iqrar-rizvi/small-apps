@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from './ui.jsx';
 import Triage from './apps/release-triage/App.jsx';
-import triageImg from './img/release-triage.svg';
 import { META as triageMeta } from './apps/release-triage/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
@@ -23,7 +22,7 @@ const ICONS = {
 // The apps shown in the hub and the menu. Each entry is { meta: { slug, title, intro, how, source }, Comp, img, icon, short, menu }.
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
 const APPS = [
-  { meta: triageMeta, Comp: Triage, img: triageImg, icon: 'issue', short: 'Triage', menu: 'Release Triage' },
+  { meta: triageMeta, Comp: Triage, icon: 'ticket', short: 'Triage', menu: 'Release Triage', blurb: 'Paste a release. See what to write.' },
 ];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
@@ -44,7 +43,7 @@ export default function App() {
   const unknown = Boolean(slug) && !app && !parked;
   const about = useRef();
   const first = useRef(true);
-  const title = app ? app.meta.title : unknown ? 'App not found' : parked ? 'Parked for Now' : 'Small Apps';
+  const title = app ? app.meta.title : unknown ? 'App not found' : parked ? 'Parked for Now' : 'All Apps';
   useEffect(() => {
     document.title = `${title} | Iqrar Rizvi`;
     if (first.current) { first.current = false; return; }
@@ -52,25 +51,24 @@ export default function App() {
     scrollTo(0, 0);
   }, [slug, title]);
   const label = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
-  const links = [{ slug: '', title: 'All Apps', icon: 'home', short: 'Home' }, ...APPS.map((a) => ({ slug: a.meta.slug, title: a.menu, icon: a.icon, short: a.short }))];
   return (
     <div className="shell">
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.querySelector('main h1')?.focus(); }}>Skip to Content</a>
-      <header className="topnav">
-        <a className="brand" href="#/"><span className="logo-mark"><Icon d={ICONS.logo} /></span>Small Apps</a>
-        <nav className="switcher" aria-label="Apps">
-          <ul>
-            {links.map((l) => (
-              <li key={l.slug}><a href={`#/${l.slug}`} aria-current={l.slug === slug ? 'page' : undefined}>{l.title}</a></li>
-            ))}
-          </ul>
-        </nav>
-        <div className="nav-right">
-          <button type="button" onClick={() => about.current.showModal()}>About</button>
-          <button type="button" onClick={toggle} aria-label={label} title={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
-          <a href={`${SITE}/`}><Icon d={ICONS.back} /><span className="pf">Portfolio</span></a>
+      <nav className="rail" aria-label="Apps">
+        <div className="top">
+          <a className="brand" href="#/" aria-current={!slug ? 'page' : undefined}>All Apps</a>
+          <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
         </div>
-      </header>
+        <a className="item" href={`${SITE}/`}><span><Icon d={ICONS.home} /></span>Portfolio</a>
+        <button type="button" className="item" onClick={() => about.current.showModal()}><span><Icon d={ICONS.info} /></span>About</button>
+        <p className="rail-h">Apps</p>
+        <ul>
+          {APPS.map((p) => (
+            <li key={p.meta.slug}><a className="item" href={`#/${p.meta.slug}`} aria-current={p.meta.slug === slug ? 'page' : undefined}><span><Icon d={ICONS[p.icon]} /></span>{p.menu}</a></li>
+          ))}
+        </ul>
+      </nav>
+
 
       <main id="main">
         {!app && <h1 className="page-h" tabIndex={-1}>{title}</h1>}
@@ -78,7 +76,7 @@ export default function App() {
             <section className="card" data-testid="parked">
               <h2>Parked for now</h2>
               <p>This app is resting while a new set of tools is designed.</p>
-              <div className="row"><a className="btn" href="#/">Back to Small Apps</a></div>
+              <div className="row"><a className="btn" href="#/">Back to All Apps</a></div>
             </section>
           ) : unknown ? (
             <section className="card" data-testid="not-found">
@@ -89,10 +87,10 @@ export default function App() {
           ) : app ? <app.Comp /> : (
             APPS.length ? (
               <>
-                <p className="lead">Pick an app. Each one runs in your browser, keeps your work on this device, and can be installed like any other app.</p>
+                <p className="lead">Small tools for training and support work. Each one runs in your browser and keeps your work on this device.</p>
                 <ul className="cards">
-                  {APPS.map(({ meta, img }) => (
-                    <li key={meta.slug}><a href={`#/${meta.slug}`}><img src={img} alt="" width="1200" height="630" /><div className="t"><b>{meta.title}</b><span>{meta.intro}</span></div></a></li>
+                  {APPS.map(({ meta, icon, blurb }) => (
+                    <li key={meta.slug}><a href={`#/${meta.slug}`}><span className="tile"><Icon d={ICONS[icon]} /></span><b>{meta.title}</b><span className="d">{blurb}</span></a></li>
                   ))}
                 </ul>
               </>
@@ -105,7 +103,7 @@ export default function App() {
             )
           )}
       </main>
-      <footer className="foot"><p className="saved-dot"><i aria-hidden="true" />Saved on this device only</p></footer>
+      <footer className="foot"><p className="saved-dot"><i aria-hidden="true" />Saved on this device only</p><p>© 2026 Iqrar Rizvi. All rights reserved.</p></footer>
 
 
       <dialog ref={about} aria-labelledby="about-t" onClick={(e) => { if (e.target === about.current) about.current.close(); }}>

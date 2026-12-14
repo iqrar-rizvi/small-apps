@@ -112,7 +112,7 @@ test('two panes split about 41 and 59 with one hairline between, heading and Cop
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./#/release-triage');
   const box = (sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
-  const a = await box('.pane.in'), b = await box('.pane.out'), main = await box('main');
+  const a = await box('.pane.in'), b = await box('.pane.out'), main = await box('.split');
   expect(main.w).toBeLessThanOrEqual(1120);
   expect(a.w / (a.w + b.w)).toBeGreaterThan(0.39);
   expect(a.w / (a.w + b.w)).toBeLessThan(0.43);

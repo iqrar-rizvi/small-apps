@@ -32,7 +32,7 @@ export function useCopy() {
 export function Bar({ meta, children }) {
   return (
     <div className="bar">
-      <nav className="crumbs" aria-label="Breadcrumb"><a href="#/">Small Apps</a><span aria-hidden="true">/</span><h1 tabIndex={-1}>{meta.title}</h1></nav>
+      <nav className="crumbs" aria-label="Breadcrumb"><a href="#/">All Apps</a><span aria-hidden="true">/</span><h1 tabIndex={-1}>{meta.title}</h1></nav>
       <div className="actions" role="group" aria-label="Quick actions">{children}</div>
     </div>
   );
