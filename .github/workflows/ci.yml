@@ -45,6 +45,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
+      actions: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -60,5 +61,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # The deploy step looked for the artifact one second after it was uploaded and found none (twice, 2026-12-14).
+      # Wait until GitHub lists it, for up to a minute, so a slow listing does not fail a good build.
+      - name: Wait until the Pages artifact is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 12); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="github-pages")] | length')
+            [ "$n" -ge 1 ] && exit 0
+            sleep 5
+          done
+          echo "The github-pages artifact was never listed" >&2
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v4
