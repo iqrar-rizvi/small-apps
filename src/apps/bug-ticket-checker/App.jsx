@@ -42,7 +42,7 @@ export default function Ticket() {
               <li key={p.id} data-testid={`part-${p.id}`} className={p.status === 'ok' ? 'yes' : 'no'}>
                 <b>{p.status === 'ok' ? '✓' : '✗'} {p.name}: {WORDS[p.status]}</b>
                 {p.status !== 'ok' && <span className="tip">{p.tip}</span>}
-                {p.status === 'missing' && <button type="button" className="btn ghost small" aria-label={`Add ${p.name} to the ticket`} onClick={() => add(p.id)}>Add</button>}
+                {p.status === 'missing' && <button type="button" className="btn ghost small" aria-label={`Add ${p.name} to the ticket`} onClick={() => add(p.id)}>+ Insert</button>}
               </li>
             ))}
           </ul>

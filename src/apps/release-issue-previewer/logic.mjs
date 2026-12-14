@@ -9,6 +9,7 @@ export const META = {
 };
 
 export const MISSING = '_Missing in the pull request. Ask the author._';
+export const NO_CUSTOMER = 'No customer change needed.';
 
 export const CHECKLIST = [
   'Release note added in `playbook/release-notes/`',
@@ -20,13 +21,17 @@ export const CHECKLIST = [
 
 const clean = (s) => String(s ?? '').replaceAll('\r\n', '\n').trim();
 
-// fields: { title, number, changed, why, tell }
+// fields: { title, number, changed, why, tell, noTell }. noTell: the author says customers need nothing.
 export function draftIssue(fields) {
   const title = clean(fields.title);
   const number = String(fields.number ?? '').replace(/\D/g, '');
   const missing = [];
   const sections = [];
   const part = (key, label) => {
+    if (key === 'tell' && fields.noTell) {
+      sections.push({ label, text: NO_CUSTOMER, missing: false });
+      return `### ${label}\n\n${NO_CUSTOMER}`;
+    }
     const text = clean(fields[key]);
     if (!text) missing.push(label);
     sections.push({ label, text: text || MISSING, missing: !text });
@@ -36,15 +41,16 @@ export function draftIssue(fields) {
   const intro = number
     ? `A customer-facing change was merged in pull request #${number}.`
     : 'A customer-facing change was merged in a pull request.';
+  const checklist = fields.noTell ? CHECKLIST.filter((c) => !c.startsWith('Customer team told')) : CHECKLIST;
   const body = [
     intro,
     'This is a draft from the pull request. A person must check it before any guide changes.',
     part('changed', 'What Changed'),
     part('why', 'Why It Matters'),
     part('tell', 'What To Tell Customers'),
-    `### Review Checklist\n\n${CHECKLIST.map((c) => `- [ ] ${c}`).join('\n')}`,
+    `### Review Checklist\n\n${checklist.map((c) => `- [ ] ${c}`).join('\n')}`,
   ].join('\n\n');
-  return { title: head, body, missing, intro: [intro, 'This is a draft from the pull request. A person must check it before any guide changes.'], sections, checklist: CHECKLIST };
+  return { title: head, body, missing, intro: [intro, 'This is a draft from the pull request. A person must check it before any guide changes.'], sections, checklist };
 }
 
 export const EXAMPLE = {

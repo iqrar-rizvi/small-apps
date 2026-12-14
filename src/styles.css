@@ -137,6 +137,9 @@ dialog a{color:var(--accent)}
 .name label{flex:1 0 100%;font-weight:600;font-size:14px}
 .name input{flex:1 1 140px;max-width:none}
 .row.tight{margin:0}
+.check-line{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:14.5px;cursor:pointer}
+.check-line input{width:20px;height:20px;accent-color:var(--accent)}
+.field textarea:disabled{opacity:.55;cursor:not-allowed}
 /* the strip above each app */
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 16px}
 .bar .crumbs{margin:0}
@@ -191,6 +194,7 @@ dialog a{color:var(--accent)}
 .toolrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .pane-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
 .pane-h h2{margin:0}
+.pane-h .saved{margin-left:auto}
 .editor{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){.editor{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.editor .sticky{position:sticky;top:84px}}
 .toolbar .mobile-only-theme{display:none}

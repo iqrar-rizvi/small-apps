@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { scoreRubric, groupSummary, focusNext, trainerSummary, SAMPLE, CRITERIA } from '../src/apps/rubric-calculator/logic.mjs';
-import { draftIssue, EXAMPLE, MISSING } from '../src/apps/release-issue-previewer/logic.mjs';
+import { draftIssue, EXAMPLE, MISSING, NO_CUSTOMER } from '../src/apps/release-issue-previewer/logic.mjs';
 import { checkTicket, GOOD, POOR, TEMPLATES } from '../src/apps/bug-ticket-checker/logic.mjs';
 
 const SLUGS = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-checker'];
@@ -65,6 +65,14 @@ test('issue: a skipped section says so and never guesses; digits only in the num
   expect(d.sections[1]).toEqual({ label: 'Why It Matters', text: MISSING, missing: true });
   expect(d.title).toContain('(PR #14)');
   expect(draftIssue({}).missing).toHaveLength(3);
+});
+test('issue: "No customer change needed" fills the customer section, is not flagged and drops the customer checklist line', () => {
+  const d = draftIssue({ ...EXAMPLE, tell: '', noTell: true });
+  expect(d.missing).toEqual([]);
+  expect(d.sections[2]).toEqual({ label: 'What To Tell Customers', text: NO_CUSTOMER, missing: false });
+  expect(d.body).toContain(`### What To Tell Customers\n\n${NO_CUSTOMER}`);
+  expect(d.body).not.toContain('Customer team told');
+  expect(draftIssue({ ...EXAMPLE, noTell: false }).body).toContain('Customer team told');
 });
 test('ticket: the good example has all six parts, the poor one only the summary', () => {
   expect(checkTicket(GOOD).found).toBe(6);
@@ -169,6 +177,15 @@ test('rubric: the keyboard scores the marked row and moves down, then a result',
   await expect(page.getByTestId('rubric-score')).toHaveText('18 / 20');
 });
 
+test('rubric: Set All to 3 scores every row Proficient in one click', async ({ page }) => {
+  await page.goto('./#/rubric-calculator');
+  await page.getByRole('button', { name: 'Set All to 3' }).click();
+  await expect(page.getByTestId('rubric-score')).toHaveText('15 / 20');
+  await expect(page.getByTestId('rubric-level')).toHaveText('Proficient');
+  await expect(page.getByRole('radio', { name: /^3 Proficient/, checked: true })).toHaveCount(5);
+  await expect(page.getByTestId('rubric-copy')).toBeEnabled();
+});
+
 test('rubric: Load a Sample fills the scores, and Copy Trainer Summary copies a note with the trainer notes', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   await page.goto('./#/rubric-calculator');
@@ -244,15 +261,31 @@ test('issue: the preview follows the fields, flags a skipped section, switches t
   await page.getByLabel('Why it matters').fill('');
   await expect(page.locator('.missing')).toContainText('Missing in the pull request. Ask the author.');
   await expect(page.getByTestId('issue-status')).toContainText('Missing: Why It Matters.');
-  await page.getByRole('button', { name: 'Markdown' }).click();
+  await page.getByRole('button', { name: 'Markdown', exact: true }).click();
   await expect(page.locator('pre.md')).toContainText(MISSING);
-  await page.getByRole('button', { name: 'Copy the Issue' }).click();
+  await page.getByRole('button', { name: 'Copy Markdown' }).click();
   await expect(page.getByRole('status').filter({ hasText: /Copied|Select the text/ })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Pull request number')).toHaveValue('14');
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(page.getByLabel('Pull request title')).toBeFocused();
   await expect(page.getByText('Missing: What Changed, Why It Matters, What To Tell Customers.')).toBeVisible();
+});
+
+test('issue: the no-customer-change box locks the field, clears the missing flag and is remembered', async ({ page }) => {
+  await page.goto('./#/release-issue-previewer');
+  await page.getByRole('button', { name: 'Load a Sample' }).click();
+  await page.getByLabel('What to tell customers', { exact: true }).fill('');
+  await expect(page.getByTestId('issue-status')).toContainText('Missing: What To Tell Customers.');
+  await page.getByLabel('No customer change needed').check();
+  await expect(page.getByLabel('What to tell customers', { exact: true })).toBeDisabled();
+  await expect(page.getByTestId('issue-status')).toHaveText('All three answers are filled in.');
+  await expect(page.locator('.missing')).toHaveCount(0);
+  await expect(page.getByTestId('issue-preview')).toContainText('No customer change needed.');
+  await page.reload();
+  await expect(page.getByLabel('No customer change needed')).toBeChecked();
+  // the copy button sits in the output header
+  await expect(page.locator('#out').locator('..').getByRole('button', { name: 'Copy Markdown' })).toBeVisible();
 });
 
 // ---- the ticket checker ----
@@ -321,7 +354,7 @@ for (const s of SLUGS) {
         await page.getByRole('button', { name: 'Load a Sample' }).click();
         await page.getByLabel('Why it matters').fill('');
         await run('preview');
-        await page.getByRole('button', { name: 'Markdown' }).click();
+        await page.getByRole('button', { name: 'Markdown', exact: true }).click();
       } else {
         await page.getByRole('button', { name: 'Load a Poor Example' }).click();
       }

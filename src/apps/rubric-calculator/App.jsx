@@ -35,6 +35,7 @@ export default function Rubric() {
 
   const reset = () => { setScores(BLANK); setNa(false); setActive(0); setName(''); setNotes(''); };
   const sample = () => { setNa(false); setScores(SAMPLE); setActive(CRITERIA.length - 1); };
+  const allThree = () => { setNa(false); setScores([3, 3, 3, 3, 3]); setActive(CRITERIA.length - 1); };
   const save = () => {
     setSaved((l) => [...l, { id: Date.now(), name: name.trim() || `Learner ${l.length + 1}`, scores }]);
     reset();
@@ -51,6 +52,7 @@ export default function Rubric() {
           Not attempted
         </label>
         <button type="button" className="btn ghost small" onClick={sample} data-testid="rubric-sample">Load a Sample</button>
+        <button type="button" className="btn ghost small" onClick={allThree}>Set All to 3</button>
         <button type="button" className="btn ghost small" onClick={reset}>Reset</button>
       </Bar>
 
