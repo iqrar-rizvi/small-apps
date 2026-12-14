@@ -3,6 +3,7 @@
 [← Back to overview](README.md)
 
 - [Layout](#layout)
+- [How the Triage Checklist Decides](#how-the-triage-checklist-decides)
 - [Parked Apps](#parked-apps)
 - [Checks](#checks)
 - [Adding an app](#adding-an-app)
@@ -19,11 +20,16 @@ src/apps/<slug>/                   where a live app goes: logic.mjs (the rules, 
 src/styles.css                     one stylesheet, Light and Dark, same colours as the portfolio
 src/img/                           the card pictures of live apps
 public/                            manifest, service worker, icons
+tests/triage.spec.js               the checklist rules, the screen, accessibility, phone width, no outgoing requests
 tests/shell.spec.js                the hub, parked and unknown routes, theme, About box, install, accessibility, phone width, no outgoing requests
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
 ```
 
 Apps are addressed by hash (`#/rubric-calculator`), so GitHub Pages needs no server rules. The site is built with the base `/small-apps/`.
+
+## How the Triage Checklist Decides
+
+Four pieces of writing, each needed by certain readers: the release note (customers), the KB article update (customers or support), the support macro (support) and the training note (support or operations). The type of change is found from the summary's words, first match wins: removal, then fix, then new feature, then plain change, so a removal is never read as a fix. A piece that is not needed is listed under Skip with the reason. An empty summary or no one picked gives no checklist. The rules are plain functions in `logic.mjs`, so the same input always gives the same answer.
 
 ## Parked Apps
 

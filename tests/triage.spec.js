@@ -1,0 +1,100 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { triage, kindOf, EXAMPLES } from '../src/apps/release-triage/logic.mjs';
+
+const needed = (r) => r.items.filter((i) => i.needed).map((i) => i.id);
+
+// ---- the rules ----
+test('who is affected decides which pieces are needed', () => {
+  const s = 'Reminders can now be snoozed.';
+  expect(needed(triage(s, ['customers']))).toEqual(['note', 'kb']);
+  expect(needed(triage(s, ['support']))).toEqual(['kb', 'macro', 'training']);
+  expect(needed(triage(s, ['ops']))).toEqual(['training']);
+  expect(needed(triage(s, ['customers', 'support', 'ops']))).toEqual(['note', 'kb', 'macro', 'training']);
+});
+test('the kind of change is found, and a removal is never read as a fix', () => {
+  expect(kindOf('The old export is removed. Fixed the new one.').id).toBe('removal');
+  expect(kindOf('Fixed a bug with filters.').id).toBe('fix');
+  expect(kindOf('Reminders can now be snoozed.').id).toBe('new');
+  expect(kindOf('The sync runs at 2 a.m. instead of midnight.').id).toBe('change');
+});
+test('an empty summary or no audience gives no checklist', () => {
+  expect(triage('   ', ['customers']).state).toBe('empty');
+  expect(triage('Something changed.', []).state).toBe('no-audience');
+});
+test('the Markdown lists what to do with a box each, then what to skip and why', () => {
+  const r = triage('Fixed a bug where filters were lost. No change to how they are used.', ['support']);
+  expect(r.markdown).toContain('# Release Triage: Fixed a bug where filters were lost.');
+  expect(r.markdown).toContain('Type: Fix · Affects: Support');
+  expect(r.markdown).toContain('- [ ] **Support macro**');
+  expect(r.markdown).toContain('- Release note: Customers are not affected.');
+  expect(r.markdown).toContain('Do: Write a reply in three sentences');
+  expect(triage('Fixed a bug.', ['customers']).markdown).toContain('Say what was wrong');
+  expect(triage('New thing.', ['customers', 'support']).markdown).toMatch(/## Skip\n- Nothing to skip\.|## Skip\n- Training note/);
+});
+test('a long first sentence is shortened in the title only', () => {
+  const r = triage(`${'word '.repeat(40)}end.`, ['ops']);
+  expect(r.markdown.split('\n')[0].length).toBeLessThanOrEqual(100);
+  expect(r.markdown).toContain('...');
+});
+test('every example gives a checklist', () => {
+  for (const e of EXAMPLES) expect(triage(e.summary, e.audiences).state).toBe('ready');
+});
+
+// ---- the screen ----
+test('it opens with a worked example, not a blank page', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  await expect(page.getByLabel('Release summary')).toHaveValue(EXAMPLES[0].summary);
+  await expect(page.getByTestId('triage-result')).toBeVisible();
+  await expect(page.getByTestId('triage-note')).toHaveAttribute('data-needed', 'true');
+  await expect(page.getByTestId('triage-training')).toHaveAttribute('data-needed', 'true');
+});
+test('the boxes change the checklist at once, and Clear then Try Another Example work', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  await page.getByLabel('Customers').uncheck();
+  await expect(page.getByTestId('triage-note')).toHaveAttribute('data-needed', 'false');
+  await page.getByLabel('Support', { exact: true }).uncheck();
+  await expect(page.getByTestId('triage-status')).toHaveText('Pick who is affected to see what it needs.');
+  await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByLabel('Release summary')).toHaveValue('');
+  await expect(page.getByLabel('Release summary')).toBeFocused();
+  await expect(page.getByTestId('triage-status')).toHaveText('Write a release summary to see what it needs.');
+  await page.getByRole('button', { name: 'Try Another Example' }).click();
+  await expect(page.getByLabel('Release summary')).toHaveValue(EXAMPLES[1].summary);
+  await page.getByRole('button', { name: 'Try Another Example' }).click();
+  await expect(page.getByLabel('Release summary')).toHaveValue(EXAMPLES[2].summary);
+});
+test('one Copy Markdown button copies the checklist, and the work stays after a reload', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.goto('./#/release-triage');
+  await page.getByLabel('Release summary').fill('The export is removed. Use Reports instead.');
+  await page.reload();
+  await expect(page.getByLabel('Release summary')).toHaveValue('The export is removed. Use Reports instead.');
+  await page.getByRole('button', { name: 'Copy Markdown' }).click();
+  await expect(page.getByRole('status').filter({ hasText: /Copied|Select the text/ })).toBeVisible();
+  const got = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null);
+  if (got) expect(got).toContain('Type: Removal');
+});
+test('one h1, the Claude note, no sideways scroll at 390px, and nothing is sent out', async ({ page }) => {
+  const out = [];
+  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) out.push(r.url()); });
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('./#/release-triage');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await page.getByRole('button', { name: 'About' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Built with Claude');
+  await page.getByRole('button', { name: 'Close' }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(out).toEqual([]);
+});
+for (const scheme of ['light', 'dark']) {
+  test(`no serious accessibility problems at the start and with nothing picked (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('./#/release-triage');
+    const run = async () => { const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze(); expect(r.violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]); };
+    await run();
+    await page.getByRole('button', { name: 'Clear' }).click();
+    await run();
+  });
+}

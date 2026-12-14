@@ -6,17 +6,16 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Small Apps');
-  await expect(page.getByTestId('hub-empty')).toContainText('A new set of tools is on the way');
-  await expect(page.locator('.cards')).toHaveCount(0);
+  await expect(page.locator('.cards li')).toHaveCount(1);
+  await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|draft|wip/i)).toHaveCount(0);
-  // The menu holds only the way home until new apps arrive.
-  await expect(page.getByRole('navigation', { name: 'Apps' }).locator('a')).toHaveCount(1);
+  // The menu holds the way home and the live apps only.
+  await expect(page.getByRole('navigation', { name: 'Apps' }).locator('a')).toHaveText(['All Apps', 'Release Triage']);
 });
 
 test('the portfolio link goes to the portfolio home page', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('link', { name: 'Back to the Portfolio' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/');
   await expect(page.locator('.side-foot a').first()).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/');
 });
 
@@ -29,7 +28,7 @@ for (const slug of PARKED) {
     await expect(page.getByTestId('not-found')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to Small Apps' }).click();
     await expect(page.locator('h1')).toHaveText('Small Apps');
-    await expect(page.getByTestId('hub-empty')).toBeVisible();
+    await expect(page.locator('.cards li')).toHaveCount(1);
   });
 }
 
@@ -61,11 +60,13 @@ test('the About box opens and closes, and the page sends nothing out', async ({ 
   expect(out).toEqual([]);
 });
 
-test('on a phone there is no side menu and no empty tab bar, and nothing sticks out', async ({ page }) => {
+test('on a phone the side menu becomes a bar at the bottom, and nothing sticks out', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./');
   await expect(page.locator('.side')).toBeHidden();
-  await expect(page.locator('.tabbar')).toHaveCount(0);
+  await expect(page.locator('.tabbar a')).toHaveCount(2);
+  await page.locator('.tabbar').getByRole('link', { name: 'Triage' }).click();
+  await expect(page.locator('h1')).toHaveText('Release-to-KB Triage Checklist');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

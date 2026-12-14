@@ -8,9 +8,13 @@ Small tools that go with my training, enablement and testing work, built to feel
 
 Built with Claude (an AI assistant) and reviewed by me.
 
-## Where Things Stand
+## The Apps
 
-The first three apps (Rubric Calculator, Release-to-KB Issue Previewer, Bug Ticket Completeness Checker) are parked. Their code, tests and card pictures are kept in [archive/](archive/), nothing in the site imports them, and their old links show a calm "Parked for now" page. A new set of enablement, training and operations tools is being designed on the same shell.
+| App | What it does |
+|---|---|
+| Release-to-KB Triage Checklist | Paste a release summary, pick who is affected, and get the release note, KB update, support macro and training note it needs, with one Copy Markdown button |
+
+It opens with a worked example, with Clear and Try Another Example beside it. The first three apps (Rubric Calculator, Release-to-KB Issue Previewer, Bug Ticket Completeness Checker) are parked: their code, tests and pictures are kept in [archive/](archive/), and their old links show a calm "Parked for now" page.
 
 ## Run It
 

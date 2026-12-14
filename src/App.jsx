@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from './ui.jsx';
+import Triage from './apps/release-triage/App.jsx';
+import triageImg from './img/release-triage.svg';
+import { META as triageMeta } from './apps/release-triage/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
 export const NOTE = 'Built with Claude and reviewed by me. Every example is invented, and nothing you type leaves this device.';
@@ -19,7 +22,9 @@ const ICONS = {
 
 // The apps shown in the hub and the menu. Each entry is { meta: { slug, title, intro, how, source }, Comp, img, icon, short, menu }.
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
-const APPS = [];
+const APPS = [
+  { meta: triageMeta, Comp: Triage, img: triageImg, icon: 'issue', short: 'Triage', menu: 'Release Triage' },
+];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
 const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-checker'];
