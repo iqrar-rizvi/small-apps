@@ -280,3 +280,4 @@ main a{color:var(--accent)}
 .res.pass{color:var(--yes)}.res.fail{color:var(--no)}.res.none{color:var(--text-2)}
 .blocking{margin:0;padding-left:20px;font-size:14px}
 .blocking li{margin:4px 0}
+.nums{align-items:end}

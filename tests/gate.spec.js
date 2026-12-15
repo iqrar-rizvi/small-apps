@@ -159,3 +159,10 @@ test('two panes split about 41 and 59 on desktop, and stack on a phone', async (
   const c = await box('.pane.in'), d = await box('.pane.out');
   expect(d.y).toBeGreaterThan(c.y);
 });
+
+test('the three smoke test boxes line up even when a label wraps onto two lines', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('./#/release-gate');
+  const ys = await page.locator('.nums').first().locator('input').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().bottom)));
+  expect(new Set(ys).size).toBe(1);
+});
