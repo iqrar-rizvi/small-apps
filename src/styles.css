@@ -247,3 +247,6 @@ main a{color:var(--accent)}
 }
 
 .sub{margin:-8px 0 20px;color:var(--text-2);font-size:15px}
+
+.gem{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid var(--hair)}
+.gem .hint{margin:0}

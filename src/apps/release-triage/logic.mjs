@@ -74,5 +74,20 @@ export function triage(summary, audiences) {
     '## Skip',
     ...(todo.length < items.length ? items.filter((i) => !i.needed).map((i) => `- ${i.title}: ${i.reason}`) : ['- Nothing to skip.']),
   ];
-  return { state: 'ready', text, kind, picked, items, todo, markdown: lines.join('\n') };
+  const ask = [
+    'You are helping a training and support team. Write the pieces listed below for this product release.',
+    '',
+    `Release summary: ${text}`,
+    `Type of change: ${kind.label}`,
+    `Who is affected: ${picked.join(', ')}`,
+    '',
+    'Write only these pieces:',
+    ...todo.map((i, n) => `${n + 1}. ${i.title}. ${i.start}`),
+    '',
+    'Rules:',
+    '- Use plain words and short sentences.',
+    '- Use only the facts in the release summary. If a fact is missing, list it as a question at the end instead of guessing.',
+    '- Put a clear heading above each piece.',
+  ];
+  return { state: 'ready', text, kind, picked, items, todo, markdown: lines.join('\n'), prompt: ask.join('\n') };
 }

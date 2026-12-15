@@ -84,6 +84,32 @@ test('one Copy Markdown button copies the checklist, and the work stays after a 
   const got = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null);
   if (got) expect(got).toContain('Type: Removal');
 });
+test('the Gemini prompt holds the summary, who is affected, and only the pieces that are needed', () => {
+  const r = triage('Fixed a bug where filters were lost.', ['support']);
+  expect(r.prompt).toContain('Release summary: Fixed a bug where filters were lost.');
+  expect(r.prompt).toContain('Who is affected: Support');
+  expect(r.prompt).toContain('KB article update.');
+  expect(r.prompt).toContain('Support macro. Write a reply in three sentences');
+  expect(r.prompt).not.toContain('Release note.');
+  expect(r.prompt).toContain('instead of guessing');
+  expect(triage('', ['support']).prompt).toBeUndefined();
+});
+test('Copy Gemini Prompt copies text, shows only when there is a checklist, and sends nothing out', async ({ page, context }) => {
+  const out = [];
+  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) out.push(r.url()); });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.goto('./#/release-triage');
+  const btn = page.getByRole('button', { name: 'Copy Gemini Prompt' });
+  await expect(btn).toBeVisible();
+  await expect(page.getByTestId('triage-prompt-note')).toContainText('Nothing is sent anywhere');
+  await btn.click();
+  await expect(page.getByRole('status').filter({ hasText: /Copied|Select the text/ })).toBeVisible();
+  const got = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null);
+  if (got) expect(got).toContain('Write only these pieces:');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(btn).toHaveCount(0);
+  expect(out).toEqual([]);
+});
 test('one h1, the Claude note, no sideways scroll at 390px, and nothing is sent out', async ({ page }) => {
   const out = [];
   page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) out.push(r.url()); });

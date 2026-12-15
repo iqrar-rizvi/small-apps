@@ -55,6 +55,10 @@ export default function Triage() {
                   </li>
                 ))}
               </ul>
+              <div className="gem">
+                <button type="button" className="btn ghost small" onClick={() => copy(r.prompt)}>Copy Gemini Prompt</button>
+                <p className="hint" data-testid="triage-prompt-note">Only copies text. Nothing is sent anywhere. Paste it into Gemini yourself to draft the pieces above.</p>
+              </div>
             </div>
           )}
         </section>
