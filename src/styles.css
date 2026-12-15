@@ -260,3 +260,23 @@ main a{color:var(--accent)}
 .skipped .dash{text-align:center}
 .skipped b{font-size:14px;font-weight:600;color:var(--text-2)}
 .skipped .why{color:var(--text-3)}
+
+/* Release Gate */
+.field select{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair);background:var(--page);color:var(--text);font:inherit}
+.field select:focus-visible,.num input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+.num label{display:block;font-size:13px;font-weight:600;margin-bottom:2px;color:var(--text-2)}
+.num input{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair);background:var(--page);color:var(--text);font:inherit}
+.verdict{display:flex;align-items:baseline;gap:12px;margin:8px 0 6px;padding:12px 16px;border-radius:12px;border:1px solid var(--hair);border-left-width:5px}
+.verdict b{font-size:26px;letter-spacing:.02em}
+.verdict span{color:var(--text-2);font-size:15px}
+.verdict.go{border-left-color:var(--yes)}.verdict.go b{color:var(--yes)}
+.verdict.nogo{border-left-color:var(--no)}.verdict.nogo b{color:var(--no)}
+.gate-rows{list-style:none;margin:6px 0 0;padding:0}
+.gate-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--hair)}
+.gate-rows li b{font-size:15px}
+.gate-rows .why{grid-column:1/-1;font-size:14px;color:var(--text-2)}
+.res{font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;border:1px solid currentColor}
+.res.pass{color:var(--yes)}.res.fail{color:var(--no)}.res.none{color:var(--text-2)}
+.blocking{margin:0;padding-left:20px;font-size:14px}
+.blocking li{margin:4px 0}

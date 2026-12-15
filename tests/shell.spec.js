@@ -6,12 +6,12 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('h1')).toHaveText('Small Tools for Training and Support');
-  await expect(page.locator('.cards li')).toHaveCount(1);
+  await expect(page.locator('.cards li')).toHaveCount(2);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|draft|wip/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only.
-  await expect(page.getByRole('navigation', { name: 'Apps' }).locator('a')).toHaveText(['Small Apps', 'Portfolio', 'All Apps', 'Release Triage']);
+  await expect(page.getByRole('navigation', { name: 'Apps' }).locator('a')).toHaveText(['Small Apps', 'Portfolio', 'All Apps', 'Release Triage', 'Release Gate']);
   await expect(page.getByRole('navigation', { name: 'Apps' }).getByRole('link', { name: 'All Apps', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
@@ -29,7 +29,7 @@ for (const slug of PARKED) {
     await expect(page.getByTestId('not-found')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to All Apps' }).click();
     await expect(page.locator('h1')).toHaveText('Small Tools for Training and Support');
-    await expect(page.locator('.cards li')).toHaveCount(1);
+    await expect(page.locator('.cards li')).toHaveCount(2);
   });
 }
 

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTheme } from './ui.jsx';
 import Triage from './apps/release-triage/App.jsx';
 import { META as triageMeta } from './apps/release-triage/logic.mjs';
+import Gate from './apps/release-gate/App.jsx';
+import { META as gateMeta } from './apps/release-gate/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
 export const HUB = 'Small Tools for Training and Support';
@@ -13,6 +15,7 @@ const ICONS = {
   rubric: <><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M8 9h8M8 13h8M8 17h5" /></>,
   issue: <><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></>,
   ticket: <><path d="M9 3h6l1 2h3v16H5V5h3z" /><path d="M9 12l2 2 4-4" /></>,
+  gate: <><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
   moon: <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />,
   back: <path d="M15 5l-7 7 7 7" />,
@@ -24,6 +27,7 @@ const ICONS = {
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
 const APPS = [
   { meta: triageMeta, Comp: Triage, icon: 'ticket', short: 'Triage', menu: 'Release Triage', blurb: 'Paste a release and see what to write.' },
+  { meta: gateMeta, Comp: Gate, icon: 'gate', short: 'Gate', menu: 'Release Gate', blurb: 'Enter the check results and see if a release can ship.' },
 ];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
