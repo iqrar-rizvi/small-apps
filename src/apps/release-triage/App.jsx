@@ -1,9 +1,14 @@
 import { META, AUDIENCES, EXAMPLES, triage } from './logic.mjs';
+import { useState, useRef } from 'react';
 import { Bar, useCopy, useStored } from '../../ui.jsx';
 
 export default function Triage() {
   const [s, setS] = useStored('triage.draft', { ...EXAMPLES[0], at: 0 });
   const [copied, copy] = useCopy();
+  const [lit, setLit] = useState('');
+  const [done, setDone] = useState({});
+  const timer = useRef();
+  const press = (which, text) => { copy(text); setLit(which); clearTimeout(timer.current); timer.current = setTimeout(() => setLit(''), 1500); };
   const r = triage(s.summary, s.audiences);
   const toggle = (id) => setS({ ...s, audiences: s.audiences.includes(id) ? s.audiences.filter((x) => x !== id) : [...s.audiences, id] });
   const another = () => { const at = ((s.at ?? 0) + 1) % EXAMPLES.length; setS({ ...EXAMPLES[at], at }); };
@@ -36,27 +41,37 @@ export default function Triage() {
           <div className="pane-h">
             <h2 id="out">The Checklist</h2>
             <span role="status" className="saved">{copied}</span>
-            <button type="button" className="btn dark small" disabled={r.state !== 'ready'} onClick={() => copy(r.markdown)}>Copy Markdown</button>
+            <button type="button" className="btn dark small copybtn" disabled={r.state !== 'ready'} onClick={() => press('md', r.markdown)}>{lit === 'md' ? 'Copied ✓' : 'Copy Markdown'}</button>
           </div>
           {r.state === 'empty' && <p className="hint" data-testid="triage-status">Write a release summary to see what it needs.</p>}
-          {r.state === 'no-audience' && <p className="hint" data-testid="triage-status">Pick who is affected to see what it needs.</p>}
+          {r.state === 'no-audience' && <p className="hint" data-testid="triage-status">Select at least one affected group to build your checklist.</p>}
           {r.state === 'ready' && (
             <div data-testid="triage-result">
               <p className="hint" data-testid="triage-status">{r.kind.label} · Affects {r.picked.join(', ')}</p>
               <ul className="tri">
-                {r.items.map((i) => (
-                  <li key={i.id} data-needed={i.needed} data-testid={`triage-${i.id}`}>
-                    <input type="checkbox" disabled checked={false} aria-label={`${i.title}: ${i.needed ? 'needed' : 'skip'}`} />
+                {r.todo.map((i) => (
+                  <li key={i.id} data-needed="true" data-testid={`triage-${i.id}`}>
+                    <input type="checkbox" checked={Boolean(done[i.id])} onChange={() => setDone({ ...done, [i.id]: !done[i.id] })} aria-label={`${i.title}: needed`} />
                     <span>
-                      <b>{i.title}{i.needed ? '' : ' (skip)'}</b>
+                      <b>{i.title}</b>
                       <span className="why">{i.reason}</span>
-                      {i.needed && <span className="do"><strong>Do:</strong> {i.start}</span>}
+                      <span className="do"><strong>Do:</strong> {i.start}</span>
                     </span>
                   </li>
                 ))}
               </ul>
+              {r.todo.length < r.items.length && (
+                <>
+                  <h3 className="skip-h">Skipped for This Change</h3>
+                  <ul className="skipped">
+                    {r.items.filter((i) => !i.needed).map((i) => (
+                      <li key={i.id} data-needed="false" data-testid={`triage-${i.id}`}><span className="dash" aria-hidden="true">—</span><span><b>{i.title}</b> <span className="why">{i.reason}</span></span></li>
+                    ))}
+                  </ul>
+                </>
+              )}
               <div className="gem">
-                <button type="button" className="btn ghost small" onClick={() => copy(r.prompt)}>Copy Gemini Prompt</button>
+                <button type="button" className="btn ghost small copybtn" onClick={() => press('gem', r.prompt)}>{lit === 'gem' ? 'Copied ✓' : 'Copy Gemini Prompt'}</button>
                 <p className="hint" data-testid="triage-prompt-note">Only copies text. Nothing is sent anywhere. Paste it into Gemini yourself to draft the pieces above.</p>
               </div>
             </div>

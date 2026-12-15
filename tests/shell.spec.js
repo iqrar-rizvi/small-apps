@@ -11,8 +11,8 @@ test('the hub shows no parked app, no card and no broken link', async ({ page })
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|draft|wip/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only.
-  await expect(page.getByRole('navigation', { name: 'Apps' }).locator('a')).toHaveText(['All Apps', 'Portfolio', 'Release Triage']);
-  await expect(page.getByText('Small Apps')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Apps' }).locator('a')).toHaveText(['Small Apps', 'Portfolio', 'All Apps', 'Release Triage']);
+  await expect(page.getByRole('navigation', { name: 'Apps' }).getByRole('link', { name: 'All Apps', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
 test('the portfolio link goes to the portfolio home page', async ({ page }) => {
@@ -41,6 +41,16 @@ test('a route that does not exist shows a way back instead of a blank page', asy
   await expect(page.locator('h1')).toHaveText('Small Tools for Training and Support');
 });
 
+test('the theme button says what it will do, for screen readers and as a tooltip', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('./');
+  const b = page.locator('.rail .icon-btn');
+  await expect(b).toHaveAttribute('aria-label', 'Switch to Dark Mode');
+  await expect(b).toHaveAttribute('title', 'Switch to Dark Mode');
+  await b.click();
+  await expect(b).toHaveAttribute('aria-label', 'Switch to Light Mode');
+  await expect(b).toHaveAttribute('title', 'Switch to Light Mode');
+});
 test('the theme choice is remembered between visits', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('./');

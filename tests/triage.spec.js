@@ -62,7 +62,7 @@ test('the boxes change the checklist at once, and Clear then Try Another Example
   await page.getByLabel('Customers').uncheck();
   await expect(page.getByTestId('triage-note')).toHaveAttribute('data-needed', 'false');
   await page.getByLabel('Support', { exact: true }).uncheck();
-  await expect(page.getByTestId('triage-status')).toHaveText('Pick who is affected to see what it needs.');
+  await expect(page.getByTestId('triage-status')).toHaveText('Select at least one affected group to build your checklist.');
   await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeDisabled();
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(page.getByLabel('Release summary')).toHaveValue('');
@@ -109,6 +109,45 @@ test('Copy Gemini Prompt copies text, shows only when there is a checklist, and 
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(btn).toHaveCount(0);
   expect(out).toEqual([]);
+});
+test('needed pieces come first with real boxes, and skipped pieces sit below with no box', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  await page.getByLabel('Release summary').fill('Reminders can now be snoozed.');
+  await page.getByLabel('Customers').uncheck();
+  await page.getByLabel('Support', { exact: true }).uncheck();
+  await page.getByLabel('Internal operations').check();
+  // Only operations is affected: one needed piece (the training note) at the top, three skipped below.
+  await expect(page.locator('.tri li')).toHaveCount(1);
+  await expect(page.locator('.tri li').first()).toHaveAttribute('data-testid', 'triage-training');
+  const box = page.getByRole('checkbox', { name: 'Training note: needed' });
+  await expect(box).toBeEnabled();
+  await box.check();
+  await expect(box).toBeChecked();
+  await expect(page.getByRole('heading', { name: 'Skipped for This Change' })).toBeVisible();
+  await expect(page.locator('.skipped li')).toHaveCount(3);
+  await expect(page.locator('.skipped input')).toHaveCount(0);
+  await expect(page.locator('.skipped li').first()).toContainText('Customers are not affected.');
+  const needY = (await page.locator('.tri li').boundingBox()).y, skipY = (await page.locator('.skipped li').first().boundingBox()).y;
+  expect(needY).toBeLessThan(skipY);
+  // With everything needed there is no skipped list at all.
+  await page.getByLabel('Customers').check();
+  await page.getByLabel('Support', { exact: true }).check();
+  await expect(page.locator('.skipped')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Skipped for This Change' })).toHaveCount(0);
+});
+test('both copy buttons show Copied for a moment, then go back', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.goto('./#/release-triage');
+  const md = page.getByRole('button', { name: 'Copy Markdown' });
+  const w = (await md.boundingBox()).width;
+  await md.click();
+  const done = page.getByRole('button', { name: 'Copied ✓' });
+  await expect(done).toHaveCount(1);
+  expect(Math.abs((await done.boundingBox()).width - w)).toBeLessThan(1);
+  await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeVisible({ timeout: 3000 });
+  await page.getByRole('button', { name: 'Copy Gemini Prompt' }).click();
+  await expect(page.getByRole('button', { name: 'Copied ✓' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Copy Gemini Prompt' })).toBeVisible({ timeout: 3000 });
 });
 test('one h1, the Claude note, no sideways scroll at 390px, and nothing is sent out', async ({ page }) => {
   const out = [];

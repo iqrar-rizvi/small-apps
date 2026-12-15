@@ -57,13 +57,14 @@ export default function App() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.querySelector('main h1')?.focus(); }}>Skip to Content</a>
       <nav className="rail" aria-label="Apps">
         <div className="top">
-          <a className="brand" href="#/" aria-current={!slug ? 'page' : undefined}>All Apps</a>
+          <a className="brand" href="#/">Small Apps</a>
           <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
         </div>
         <a className="item" href={`${SITE}/`}><span><Icon d={ICONS.home} /></span>Portfolio</a>
         <button type="button" className="item" onClick={() => about.current.showModal()}><span><Icon d={ICONS.info} /></span>About</button>
         <p className="rail-h">Apps</p>
         <ul>
+          <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}><span><Icon d={ICONS.logo} /></span>All Apps</a></li>
           {APPS.map((p) => (
             <li key={p.meta.slug}><a className="item" href={`#/${p.meta.slug}`} aria-current={p.meta.slug === slug ? 'page' : undefined}><span><Icon d={ICONS[p.icon]} /></span>{p.menu}</a></li>
           ))}
