@@ -5,7 +5,7 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('h1')).toHaveText('Small Tools for Training and Support');
+  await expect(page.locator('h1')).toHaveText('Apps');
   await expect(page.locator('.cards li')).toHaveCount(2);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
@@ -28,7 +28,7 @@ for (const slug of PARKED) {
     await expect(page.getByTestId('parked')).toContainText('Parked for now');
     await expect(page.getByTestId('not-found')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to All Apps' }).click();
-    await expect(page.locator('h1')).toHaveText('Small Tools for Training and Support');
+    await expect(page.locator('h1')).toHaveText('Apps');
     await expect(page.locator('.cards li')).toHaveCount(2);
   });
 }
@@ -38,7 +38,7 @@ test('a route that does not exist shows a way back instead of a blank page', asy
   await expect(page.getByTestId('not-found')).toContainText('That app does not exist');
   await expect(page.locator('h1')).toHaveText('App not found');
   await page.getByRole('link', { name: 'Back to All Apps' }).click();
-  await expect(page.locator('h1')).toHaveText('Small Tools for Training and Support');
+  await expect(page.locator('h1')).toHaveText('Apps');
 });
 
 test('the theme button says what it will do, for screen readers and as a tooltip', async ({ page }) => {

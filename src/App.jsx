@@ -6,7 +6,7 @@ import Gate from './apps/release-gate/App.jsx';
 import { META as gateMeta } from './apps/release-gate/logic.mjs';
 
 export const SITE = 'https://iqrar-rizvi.github.io';
-export const HUB = 'Small Tools for Training and Support';
+export const HUB = 'Apps';
 export const NOTE = 'Built with Claude and reviewed by me. Every example is invented, and nothing you type leaves this device.';
 
 const Icon = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{d}</svg>;
