@@ -107,6 +107,11 @@ for (const scheme of ['light', 'dark']) {
   });
 }
 
+test('one plain line under the title says what the app is for', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  await expect(page.locator('.sub')).toHaveText('Decide which release notes, guides and replies a change needs.');
+});
+
 // ---- the layout ----
 test('two panes split about 41 and 59 with one hairline between, heading and Copy on one line, items split by hairlines', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

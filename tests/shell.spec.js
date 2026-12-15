@@ -85,16 +85,18 @@ test('a left panel like the portfolio, one title, and a footer with the copyrigh
   const foot = await page.locator('.foot').boundingBox();
   expect(foot.x).toBe(280);
   expect(foot.height).toBeLessThan(50);
-  expect(Math.abs(800 - (foot.y + foot.height))).toBeLessThan(3);
 });
 
 test('the hub shows each app as a tablet style tile with an icon, a name and one short line', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
+  const foot = await page.locator('.foot').boundingBox();
+  expect(Math.abs(800 - (foot.y + foot.height))).toBeLessThan(3);
   const tile = page.locator('.cards li').first();
   await expect(tile.locator('.tile svg')).toHaveCount(1);
   await expect(tile.locator('img')).toHaveCount(0);
   await expect(tile.locator('b')).toHaveText('Release Triage');
-  await expect(tile.locator('.d')).toHaveText('Paste a release. See what to write.');
+  await expect(tile.locator('.d')).toHaveText('Paste a release and see what to write.');
   await expect(page.locator('.lead')).toHaveText('Each one runs in your browser. Your work stays on this device.');
 });
 

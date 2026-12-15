@@ -245,3 +245,5 @@ main a{color:var(--accent)}
  main{margin-left:0;min-height:0;padding:16px 16px 32px}
  .foot{margin-left:0;padding:12px 16px 16px}
 }
+
+.sub{margin:-8px 0 20px;color:var(--text-2);font-size:15px}

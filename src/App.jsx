@@ -23,7 +23,7 @@ const ICONS = {
 // The apps shown in the hub and the menu. Each entry is { meta: { slug, title, intro, how, source }, Comp, img, icon, short, menu }.
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
 const APPS = [
-  { meta: triageMeta, Comp: Triage, icon: 'ticket', short: 'Triage', menu: 'Release Triage', blurb: 'Paste a release. See what to write.' },
+  { meta: triageMeta, Comp: Triage, icon: 'ticket', short: 'Triage', menu: 'Release Triage', blurb: 'Paste a release and see what to write.' },
 ];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.

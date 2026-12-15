@@ -13,6 +13,7 @@ export default function Triage() {
         <button type="button" className="btn ghost small" onClick={another}>Try Another Example</button>
         <button type="button" className="btn ghost small" onClick={() => { setS({ summary: '', audiences: [], at: s.at ?? 0 }); document.getElementById('summary').focus(); }}>Clear</button>
       </Bar>
+      <p className="sub">Decide which release notes, guides and replies a change needs.</p>
       <div className="split">
         <section className="pane in" aria-labelledby="in">
           <div className="pane-h"><h2 id="in">The Release</h2></div>
