@@ -77,7 +77,7 @@ test('a left panel like the portfolio, one title, and a footer with the copyrigh
   expect(await y('Portfolio')).toBeLessThan(await y('About'));
   expect(await y('About')).toBeLessThan(await y('Release Triage'));
   await expect(page.locator('h1')).toHaveCount(1);
-  const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && e.textContent.includes('Release-to-KB Triage Checklist')).length);
+  const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && e.textContent.includes('Release Triage')).length);
   expect(shown).toBe(1);
   await expect(page.locator('.crumbs')).toContainText('All Apps');
   await expect(page.locator('.foot')).toContainText('Saved on this device only');
@@ -93,7 +93,7 @@ test('the hub shows each app as a tablet style tile with an icon, a name and one
   const tile = page.locator('.cards li').first();
   await expect(tile.locator('.tile svg')).toHaveCount(1);
   await expect(tile.locator('img')).toHaveCount(0);
-  await expect(tile.locator('b')).toHaveText('Release-to-KB Triage Checklist');
+  await expect(tile.locator('b')).toHaveText('Release Triage');
   await expect(tile.locator('.d')).toHaveText('Paste a release. See what to write.');
   await expect(page.locator('.lead')).toHaveText('Each one runs in your browser. Your work stays on this device.');
 });
@@ -103,7 +103,7 @@ test('on a phone the panel becomes a strip at the top, and nothing sticks out', 
   await page.goto('./');
   await expect(page.locator('.side, .tabbar, .topnav')).toHaveCount(0);
   await page.locator('.rail').getByRole('link', { name: 'Release Triage' }).click();
-  await expect(page.locator('h1')).toHaveText('Release-to-KB Triage Checklist');
+  await expect(page.locator('h1')).toHaveText('Release Triage');
   expect((await page.locator('.rail').boundingBox()).y).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

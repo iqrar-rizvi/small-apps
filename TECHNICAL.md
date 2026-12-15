@@ -3,7 +3,7 @@
 [← Back to overview](README.md)
 
 - [Layout](#layout)
-- [How the Triage Checklist Decides](#how-the-triage-checklist-decides)
+- [How Release Triage Decides](#how-release-triage-decides)
 - [Parked Apps](#parked-apps)
 - [Checks](#checks)
 - [Adding an app](#adding-an-app)
@@ -27,7 +27,7 @@ archive/                           the three parked apps: apps/, img/ and tests/
 
 Apps are addressed by hash (`#/rubric-calculator`), so GitHub Pages needs no server rules. The site is built with the base `/small-apps/`.
 
-## How the Triage Checklist Decides
+## How Release Triage Decides
 
 Four pieces of writing, each needed by certain readers: the release note (customers), the KB article update (customers or support), the support macro (support) and the training note (support or operations). The type of change is found from the summary's words, first match wins: removal, then fix, then new feature, then plain change, so a removal is never read as a fix. A piece that is not needed is listed under Skip with the reason. An empty summary or no one picked gives no checklist. The rules are plain functions in `logic.mjs`, so the same input always gives the same answer.
 

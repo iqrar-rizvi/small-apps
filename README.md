@@ -12,7 +12,7 @@ Built with Claude (an AI assistant) and reviewed by me.
 
 | App | What it does |
 |---|---|
-| Release-to-KB Triage Checklist | Paste a release summary, pick who is affected, and get the release note, KB update, support macro and training note it needs, with one Copy Markdown button |
+| Release Triage | Paste a release summary, pick who is affected, and get the release note, KB update, support macro and training note it needs, with one Copy Markdown button |
 
 It opens with a worked example, with Clear and Try Another Example beside it. The first three apps (Rubric Calculator, Release-to-KB Issue Previewer, Bug Ticket Completeness Checker) are parked: their code, tests and pictures are kept in [archive/](archive/), and their old links show a calm "Parked for now" page.
 

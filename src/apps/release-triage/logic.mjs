@@ -2,7 +2,7 @@
 // the same audiences always give the same checklist. Every example is invented.
 export const META = {
   slug: 'release-triage',
-  title: 'Release-to-KB Triage Checklist',
+  title: 'Release Triage',
   intro: 'Paste a short release summary, pick who is affected, and get the release note, KB update, support macro and training note it needs.',
   how: 'The checklist follows who is affected and what kind of change it is. Nothing is sent anywhere.',
   source: { label: 'Release-to-Knowledge-Base Workflow', href: 'https://iqrar-rizvi.github.io/enablement/release-to-kb/' },
