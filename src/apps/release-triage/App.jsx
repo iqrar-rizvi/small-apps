@@ -30,9 +30,11 @@ export default function Triage() {
             </div>
             <fieldset className="field who">
               <legend>Who is affected</legend>
+              <div className="pills">
               {AUDIENCES.map((a) => (
-                <label key={a.id} className="check-line"><input type="checkbox" checked={s.audiences.includes(a.id)} onChange={() => toggle(a.id)} /> {a.label}</label>
+                <label key={a.id} className="pill-toggle"><input type="checkbox" checked={s.audiences.includes(a.id)} onChange={() => toggle(a.id)} /><span>{a.label}</span></label>
               ))}
+            </div>
             </fieldset>
           </div>
         </section>
@@ -41,7 +43,10 @@ export default function Triage() {
           <div className="pane-h">
             <h2 id="out">The Checklist</h2>
             <span role="status" className="saved">{copied}</span>
+          </div>
+          <div className="copystrip" role="group" aria-label="Copy">
             <button type="button" className="btn dark small copybtn" disabled={r.state !== 'ready'} onClick={() => press('md', r.markdown)}>{lit === 'md' ? 'Copied ✓' : 'Copy Markdown'}</button>
+            {r.state === 'ready' && <button type="button" className="btn ghost small copybtn" onClick={() => press('gem', r.prompt)}>{lit === 'gem' ? 'Copied ✓' : 'Copy Gemini Prompt'}</button>}
           </div>
           {r.state === 'empty' && <p className="hint" data-testid="triage-status">Write a release summary to see what it needs.</p>}
           {r.state === 'no-audience' && <p className="hint" data-testid="triage-status">Select at least one affected group to build your checklist.</p>}
@@ -53,7 +58,7 @@ export default function Triage() {
                   <li key={i.id} data-needed="true" data-testid={`triage-${i.id}`}>
                     <input type="checkbox" checked={Boolean(done[i.id])} onChange={() => setDone({ ...done, [i.id]: !done[i.id] })} aria-label={`${i.title}: needed`} />
                     <span>
-                      <b>{i.title}</b>
+                      <b>{i.title} <em className="status need">Needed</em></b>
                       <span className="why">{i.reason}</span>
                       <span className="do"><strong>Do:</strong> {i.start}</span>
                     </span>
@@ -65,13 +70,12 @@ export default function Triage() {
                   <h3 className="skip-h">Skipped for This Change</h3>
                   <ul className="skipped">
                     {r.items.filter((i) => !i.needed).map((i) => (
-                      <li key={i.id} data-needed="false" data-testid={`triage-${i.id}`}><span className="dash" aria-hidden="true">—</span><span><b>{i.title}</b> <span className="why">{i.reason}</span></span></li>
+                      <li key={i.id} data-needed="false" data-testid={`triage-${i.id}`}><span className="dash" aria-hidden="true">—</span><span><b>{i.title} <em className="status skip">Skipped</em></b> <span className="why">{i.reason}</span></span></li>
                     ))}
                   </ul>
                 </>
               )}
               <div className="gem">
-                <button type="button" className="btn ghost small copybtn" onClick={() => press('gem', r.prompt)}>{lit === 'gem' ? 'Copied ✓' : 'Copy Gemini Prompt'}</button>
                 <p className="hint" data-testid="triage-prompt-note">Only copies text. Nothing is sent anywhere. Paste it into Gemini yourself to draft the pieces above.</p>
               </div>
             </div>

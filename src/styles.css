@@ -204,17 +204,17 @@ h2[tabindex="-1"]:focus,h1[tabindex="-1"]:focus{outline:none}
 .who{border:0;padding:0;margin:0;min-width:0}
 .who legend{font-weight:700;padding:0;margin-bottom:2px}
 .tri{list-style:none;margin:6px 0 0;padding:0}
-.tri li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--hair)}
+.tri li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px}
 .tri li input{margin:3px 0 0;width:18px;height:18px}
 .tri b{display:block;font-size:15px}
 .tri .why,.tri .do{display:block;font-size:14px;line-height:1.45;color:var(--text-2)}
 .tri .do{margin-top:1px;color:var(--text)}
-.tri li[data-needed=false]{opacity:.7}
+
 @media(max-width:820px){
  .split{grid-template-columns:minmax(0,1fr)}
  .pane.in{padding-right:0;padding-bottom:20px}
  .pane.out{padding-left:0;border-left:0;border-top:1px solid var(--hair);padding-top:6px}
- .pane.out .pane-h{position:sticky;top:0;z-index:5;margin:0;padding:6px 0;background:var(--page);border-bottom:1px solid var(--hair)}
+ .pane.out .copystrip{position:sticky;top:0;z-index:5;margin:0 0 12px}
 }
 
 
@@ -296,3 +296,32 @@ main a{color:var(--accent)}
 .blocking{margin:0;padding-left:20px;font-size:14px}
 .blocking li{margin:4px 0}
 .nums{align-items:end}
+.cards{max-width:760px}
+.cards .out{font-size:13.5px;color:var(--text-2)}
+.cards .out em{font-style:normal;font-weight:600;color:var(--text-3);margin-right:6px;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pill-toggle{position:relative;cursor:pointer}
+.pill-toggle input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pill-toggle span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--hair);border-radius:999px;background:var(--card);font-size:14.5px;font-weight:600;color:var(--text-2);transition:background .15s,border-color .15s,color .15s}
+.pill-toggle input:checked+span{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.pill-toggle input:checked+span::before{content:"✓";margin-right:6px;color:var(--accent)}
+.pill-toggle input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.copystrip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px;border:1px solid var(--hair);border-radius:12px;background:var(--card)}
+.tri li,.skipped li{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin:0 0 8px;background:var(--card)}
+.skipped li{padding:10px 14px;background:transparent}
+.status{font-style:normal;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;border:1px solid currentColor;margin-left:8px;vertical-align:1px;white-space:nowrap}
+.status.need{color:var(--text);border-color:var(--yes)}.status.skip{color:var(--text-3)}
+.policy .custom{font-style:normal;font-size:12px;font-weight:700;margin-left:10px;padding:1px 9px;border:1px solid var(--accent);border-radius:999px;color:var(--text)}
+@media(min-width:481px){.nums:has(.num:nth-child(3)) label{white-space:nowrap}}
+.nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nums:has(.num:nth-child(3)){grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr)}
+.policy{border:1px solid var(--hair);border-radius:12px;padding:0 14px;background:var(--card)}
+.policy summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;list-style:none}
+.policy summary::-webkit-details-marker{display:none}
+.policy summary::after{content:"▾";margin-left:auto;color:var(--text-2);transition:transform .15s}
+.policy[open] summary::after{transform:rotate(180deg)}
+.policy[open]{padding-bottom:14px}
+.policy .hint{margin:0 0 8px}
+.cards .meta{margin-top:auto}
+.cards .out{margin-top:2px;padding-bottom:10px}
+.pill-toggle span{padding:0 13px;font-size:14px}.pills{gap:6px}

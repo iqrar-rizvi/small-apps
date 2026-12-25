@@ -181,3 +181,11 @@ test('the apps use the portfolio look: Roboto, near-black page, #15181d cards, a
   const [r, g, b] = btn.match(/\d+/g).map(Number);
   expect(b > r + 40 && b > g + 40, 'the primary button is not blue: ' + btn).toBe(false);
 });
+
+test('each launcher card names its output, and the grid stays narrow on a wide screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto('./');
+  await expect(page.locator('.cards .out')).toHaveText(['Output Markdown + prompt', 'Output GO/NO-GO verdict']);
+  const w = await page.locator('.cards').evaluate((e) => e.getBoundingClientRect().width);
+  expect(w, 'cards do not stretch across a wide screen').toBeLessThanOrEqual(761);
+});

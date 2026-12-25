@@ -178,7 +178,7 @@ test('one plain line under the title says what the app is for', async ({ page })
 });
 
 // ---- the layout ----
-test('two panes split about 41 and 59 with one hairline between, heading and Copy on one line, items split by hairlines', async ({ page }) => {
+test('two panes split about 41 and 59 with one hairline between, one copy strip, items as hairline rows', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./#/release-triage');
   const box = (sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
@@ -190,8 +190,10 @@ test('two panes split about 41 and 59 with one hairline between, heading and Cop
   expect(Math.abs(a.h - b.h)).toBeLessThan(1);
   expect(parseFloat(await page.locator('.pane.out').evaluate((e) => getComputedStyle(e).borderLeftWidth))).toBeGreaterThan(0.5);
   expect(await page.locator('.pane.in').evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
-  const h = await box('#out'), c = await page.getByRole('button', { name: 'Copy Markdown' }).evaluate((e) => { const r = e.getBoundingClientRect(); return r.y + r.height / 2; });
-  expect(Math.abs(h.y + h.h / 2 - c)).toBeLessThan(2);
+  const strip = await box('.copystrip'), md = await page.getByRole('button', { name: 'Copy Markdown' }).boundingBox(), gem = await page.getByRole('button', { name: 'Copy Gemini Prompt' }).boundingBox();
+  expect(Math.abs(md.y - gem.y), 'both copy buttons sit in one strip').toBeLessThan(2);
+  expect(md.y).toBeGreaterThan(strip.y);
+  expect(gem.y + gem.height).toBeLessThan(strip.y + strip.h);
   expect(await page.locator('.pane-h h2').first().evaluate((e) => getComputedStyle(e).fontSize)).toBe(await page.locator('#out').evaluate((e) => getComputedStyle(e).fontSize));
   const lines = await page.locator('.tri li').evaluateAll((l) => l.map((e) => getComputedStyle(e).borderTopWidth));
   expect(lines.map(parseFloat).every((w) => w > 0.5 && w <= 1)).toBe(true);
@@ -215,4 +217,19 @@ test('the About box links to the detail page on the portfolio and to the page th
   await page.getByRole('button', { name: 'About' }).click();
   await expect(page.getByRole('link', { name: /How it decides/ })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/apps/release-triage/');
   await expect(page.getByRole('link', { name: 'Release-to-Knowledge-Base Workflow' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/enablement/release-to-kb/');
+});
+
+test('Who is affected are toggle pills, each checklist row has a Needed or Skipped badge, and one strip holds both copy buttons', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  const pill = page.getByRole('checkbox', { name: 'Internal operations' });
+  await expect(pill).not.toBeChecked();
+  await page.locator('.pill-toggle', { hasText: 'Internal operations' }).click();
+  await expect(pill).toBeChecked();
+  expect(await page.locator('.pill-toggle span').first().evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThan(20);
+  await expect(page.locator('.tri .status.need').first()).toHaveText('Needed');
+  await expect(page.locator('.copystrip').getByRole('button')).toHaveText(['Copy Markdown', 'Copy Gemini Prompt']);
+  await page.getByRole('button', { name: 'Copy Gemini Prompt' }).click();
+  await expect(page.getByRole('button', { name: 'Copied ✓' })).toBeVisible();
+  const skipped = page.locator('.skipped .status.skip');
+  if (await skipped.count()) await expect(skipped.first()).toHaveText('Skipped');
 });

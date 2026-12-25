@@ -44,10 +44,11 @@ export default function Gate() {
               <label htmlFor="perf">Performance run</label>
               <select id="perf" value={s.perf} onChange={set('perf')}>{PERF_STATES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
             </div>
-            <fieldset className="field who">
-              <legend>What the policy allows</legend>
+            <details className="policy">
+              <summary>Policy limits{((s.maxFailed || '0') !== '0' || (s.maxFlaky || '1') !== '1') ? <em className="custom">Custom</em> : null}</summary>
+              <p className="hint">What the policy allows. Blank uses the usual policy.</p>
               <div className="nums">{num('maxFailed', 'Failed tests', 'maxFailed')}{num('maxFlaky', 'Passed only on retry', 'maxFlaky')}</div>
-            </fieldset>
+            </details>
           </div>
         </section>
 

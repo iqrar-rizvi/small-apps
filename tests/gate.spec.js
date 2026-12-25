@@ -78,6 +78,7 @@ test('changing a result changes the verdict and lists the reason', async ({ page
   await page.getByLabel('API contract check').selectOption('pass');
   await page.getByLabel('Passed only on retry').first().fill('3');
   await expect(page.getByTestId('gate-blocking')).toContainText('3 tests passed only on retry, 1 allowed');
+  await page.getByText('Policy limits').click();
   await page.getByLabel('Passed only on retry').last().fill('3');
   await expect(page.getByTestId('gate-verdict')).toContainText('GO');
   await page.getByLabel('Tests run').fill('x');
@@ -165,4 +166,27 @@ test('the three smoke test boxes line up even when a label wraps onto two lines'
   await page.goto('./#/release-gate');
   const ys = await page.locator('.nums').first().locator('input').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().bottom)));
   expect(new Set(ys).size).toBe(1);
+});
+
+test('Policy limits is closed by default, opens on click, and the retry label stays on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('./#/release-gate');
+  const d = page.locator('details.policy');
+  await expect(d).not.toHaveAttribute('open', '');
+  await expect(page.getByLabel('Failed tests')).toBeHidden();
+  const label = page.locator('.nums').first().locator('label', { hasText: 'Passed only on retry' });
+  const h = await label.evaluate((e) => e.getBoundingClientRect().height);
+  expect(h, 'one line, not two (two would be about 42)').toBeLessThan(26);
+  await page.getByText('Policy limits').click();
+  await expect(page.getByLabel('Failed tests')).toBeVisible();
+});
+
+test('a custom policy shows on the closed Policy limits row', async ({ page }) => {
+  await page.goto('./#/release-gate');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.locator('.policy .custom')).toHaveCount(0);
+  await page.getByText('Policy limits').click();
+  await page.getByLabel('Failed tests').fill('5');
+  await page.getByText('Policy limits').click();
+  await expect(page.locator('.policy .custom')).toHaveText('Custom');
 });
