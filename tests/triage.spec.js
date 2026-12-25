@@ -137,17 +137,24 @@ test('needed pieces come first with real boxes, and skipped pieces sit below wit
 });
 test('both copy buttons show Copied for a moment, then go back', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  // A fake clock: the "Copied" moment lasts 1.5 seconds, and a busy machine could outlast it between two checks.
+  await page.clock.install();
   await page.goto('./#/release-triage');
+  await page.clock.pauseAt(Date.now() + 5000);
   const md = page.getByRole('button', { name: 'Copy Markdown' });
   const w = (await md.boundingBox()).width;
   await md.click();
   const done = page.getByRole('button', { name: 'Copied ✓' });
   await expect(done).toHaveCount(1);
   expect(Math.abs((await done.boundingBox()).width - w)).toBeLessThan(1);
-  await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeVisible({ timeout: 3000 });
+  await page.clock.runFor(1000);
+  await expect(done, 'still showing before 1.5 seconds').toHaveCount(1);
+  await page.clock.runFor(600);
+  await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeVisible();
   await page.getByRole('button', { name: 'Copy Gemini Prompt' }).click();
   await expect(page.getByRole('button', { name: 'Copied ✓' })).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Copy Gemini Prompt' })).toBeVisible({ timeout: 3000 });
+  await page.clock.runFor(1600);
+  await expect(page.getByRole('button', { name: 'Copy Gemini Prompt' })).toBeVisible();
 });
 test('one h1, the Claude note, no sideways scroll at 390px, and nothing is sent out', async ({ page }) => {
   const out = [];
