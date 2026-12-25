@@ -58,6 +58,7 @@ export default function Gate() {
             <span role="status" className="saved">{copied}</span>
             <button type="button" className="btn dark small copybtn" disabled={r.state !== 'ready'} onClick={press}>{lit ? 'Copied ✓' : 'Copy Markdown'}</button>
           </div>
+          <p className="sr-only" role="status" data-testid="gate-announce">{r.state === 'ready' ? `${r.go ? 'GO' : 'NO-GO'}. ${r.go ? 'Nothing is blocking.' : `${r.blocking.length} ${r.blocking.length === 1 ? 'problem' : 'problems'} blocking.`}` : ''}</p>
           {r.state === 'empty' && <p className="hint" data-testid="gate-status">Enter the check results to see go or no-go.</p>}
           {r.state === 'invalid' && <p className="hint" role="alert" data-testid="gate-status">{r.message}</p>}
           {r.state === 'ready' && (

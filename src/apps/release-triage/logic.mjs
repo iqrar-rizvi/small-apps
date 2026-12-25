@@ -21,7 +21,8 @@ export const EXAMPLES = [
   { summary: 'The nightly sync now runs at 2 a.m. instead of midnight, so overnight reports arrive later.', audiences: ['ops'] },
 ];
 
-// What kind of change this is. The first rule that matches wins, so a removal is never read as a fix.
+// What kind of change this is. A summary that opens with its verb ("Fixed a bug where removed items came back", "Added a way to retire old tags")
+// is read by that verb. Otherwise the first rule that matches wins, so a removal is never read as a fix.
 const KINDS = [
   { id: 'removal', label: 'Removal', re: /\b(remov\w*|deprecat\w*|retir\w*|no longer|discontinu\w*|sunset\w*)\b/i, say: 'Say what to use instead, and by when.' },
   { id: 'fix', label: 'Fix', re: /\b(fix(ed|es)?|bug|resolv\w*|patch(ed)?)\b/i, say: 'Say what was wrong and that it is now fixed, without blame.' },
@@ -31,8 +32,20 @@ const KINDS = [
 
 const clean = (s) => String(s ?? '').replaceAll('\r\n', '\n').replace(/\s+/g, ' ').trim();
 
+const OPENING = [
+  ['fix', /^(fix(ed|es)?|resolved?|patch(ed|es)?)\b/i],
+  ['new', /^(add(ed|s)?|introduc\w*|launch\w*|new)\b/i],
+  ['removal', /^(remov\w*|deprecat\w*|retir\w*|discontinu\w*|sunset\w*)\b/i],
+];
+
+const ALSO_REMOVES = /(\band\b|[,;])\s*(also\s+)?(removed|removes|deprecated|retired|discontinued|sunset)\b/i;
+
 export function kindOf(summary) {
   const t = clean(summary);
+  const lead = OPENING.find(([, re]) => re.test(t));
+  // "Added a new export and removed the old button": a second clause that removes something still makes it a removal.
+  if (lead && lead[0] !== 'removal' && ALSO_REMOVES.test(t)) return KINDS.find((k) => k.id === 'removal');
+  if (lead) return KINDS.find((k) => k.id === lead[0]);
   return KINDS.find((k) => k.re.test(t));
 }
 

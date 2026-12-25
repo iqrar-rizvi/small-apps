@@ -233,3 +233,19 @@ test('Who is affected are toggle pills, each checklist row has a Needed or Skipp
   const skipped = page.locator('.skipped .status.skip');
   if (await skipped.count()) await expect(skipped.first()).toHaveText('Skipped');
 });
+
+test('the opening verb decides the type, so a fix that mentions a removal is a fix', () => {
+  const t = (s) => kindOf(s).id;
+  expect(t('Fixed a bug where removed items came back.')).toBe('fix');
+  expect(t('Added a way to retire old tags.')).toBe('new');
+  expect(t('Removed the old export button.')).toBe('removal');
+  expect(t('Retired the legacy login page.')).toBe('removal');
+  expect(t('Resolved a debug flag left on.')).toBe('fix');
+  // No opening verb: the old order still applies, so a removal is never read as a fix.
+  expect(t('The old filters are removed and a bug was fixed.')).toBe('removal');
+  expect(t('The nightly sync now runs at 2 a.m.')).toBe('change');
+  expect(t('Users can now pin a tag.')).toBe('new');
+  // A second clause that removes something still makes it a removal, so the reader is told what replaces it.
+  expect(t('Added a new export and removed the old CSV button.')).toBe('removal');
+  expect(t('Fixed the login error, and retired the old page.')).toBe('removal');
+});

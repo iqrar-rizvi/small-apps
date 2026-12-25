@@ -12,9 +12,12 @@ Built with Claude (an AI assistant) and reviewed by me.
 
 | App | What it does |
 |---|---|
-| Release Triage | Paste a release summary, pick who is affected, and get the release note, KB update, support macro and training note it needs, with one Copy Markdown button |
+| Release Triage | Paste a release summary, pick who is affected, and get a checklist of the release note, KB update, support macro and training note it needs, with Copy Markdown and a prompt to paste into Gemini |
+| Release Gate | Enter smoke test, API contract and performance results and get a GO or NO-GO verdict, the reasons it is blocked, and a Markdown report; the limits for failed and flaky tests are a policy you can change |
 
-It opens with a worked example, with Clear and Try Another Example beside it. The first three apps (Rubric Calculator, Release-to-KB Issue Previewer, Bug Ticket Completeness Checker) are parked: their code, tests and pictures are kept in [archive/](archive/), and their old links show a calm "Parked for now" page.
+Both are plain, deterministic tools, not AI: the same input always gives the same answer. The type of a change (fix, new feature, removal) is read from the opening verb of the summary; a second clause that removes something makes it a removal. With no opening verb, keywords decide, and a removal word wins over a fix or a new feature. Release Triage only builds a prompt to paste into Gemini; nothing is sent anywhere, and no AI is called. Every input is typed by hand: neither tool reads real test or CI results yet.
+
+Each opens with a worked example, with Clear and Try Another Example beside it. The first three apps (Rubric Calculator, Release-to-KB Issue Previewer, Bug Ticket Completeness Checker) are parked: their code, tests and pictures are kept in [archive/](archive/), and their old links show a calm "Parked for now" page.
 
 ## Run It
 

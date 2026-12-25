@@ -107,7 +107,8 @@ test('Copy Markdown copies the verdict, shows Copied for a moment, and the work 
   await page.getByRole('button', { name: 'Copy Markdown' }).click();
   await expect(page.getByRole('button', { name: 'Copied ✓' })).toHaveCount(1);
   const got = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null);
-  if (got) expect(got).toContain('## Release Gate for 9.9.9: GO');
+  expect(got, 'the clipboard must be readable in this test').not.toBeNull();
+  expect(got).toContain('## Release Gate for 9.9.9: GO');
   await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeVisible({ timeout: 3000 });
 });
 test('one h1, no sideways scroll at 390px, and nothing is sent out', async ({ page }) => {
@@ -189,4 +190,38 @@ test('a custom policy shows on the closed Policy limits row', async ({ page }) =
   await page.getByLabel('Failed tests').fill('5');
   await page.getByText('Policy limits').click();
   await expect(page.locator('.policy .custom')).toHaveText('Custom');
+});
+
+test('counts typed without a run count are flagged, not silently dropped', () => {
+  for (const o of [{ failed: '3' }, { flaky: '1' }, { failed: '1', flaky: '1' }]) {
+    const r = gate({ ...BLANK, version: '1.0.0', contract: 'pass', perf: 'pass', ...o });
+    expect(r.state, JSON.stringify(o)).toBe('invalid');
+    expect(r.message).toContain('tests run');
+  }
+  expect(gate({ ...ok, ran: '', failed: '', flaky: '' }).state, 'all three blank still means did not run').toBe('ready');
+  expect(gate({ ...ok, ran: '', failed: '0', flaky: '0' }).state, 'a zero typed first is not an error').toBe('ready');
+});
+test('a seven-digit count says it is too large, not that it is not a number', () => {
+  expect(gate({ ...ok, ran: '1000000' }).message).toBe('Tests run can be at most 999999.');
+  expect(gate({ ...ok, ran: '999999' }).state).toBe('ready');
+  for (const bad of ['1e3', '+5', '-1', '5.5', '\u0663']) expect(gate({ ...ok, ran: bad }).message, bad).toContain('whole number');
+  expect(gate({ ...ok, ran: ' 5 ' }).state, 'spaces around a number are fine').toBe('ready');
+  expect(gate({ ...ok, ran: '007' }).state, 'leading zeros are fine').toBe('ready');
+});
+test('a version with a newline or long text stays on one line in the Markdown heading', () => {
+  const r = gate({ ...ok, version: '2.0\n# injected' });
+  expect(r.markdown.split('\n')[0]).toBe('## Release Gate for 2.0 # injected: GO');
+  expect(gate({ ...ok, version: 'x'.repeat(40) }).version).toHaveLength(30);
+  expect(gate({ ...ok, version: '1.0 [x](http://a.b) `c`' }).markdown.split('\n')[0]).toBe('## Release Gate for 1.0 x(http://a.b) c: GO');
+});
+test('the verdict is announced to a screen reader when it changes', async ({ page }) => {
+  await page.goto('./#/release-gate');
+  const live = page.getByTestId('gate-announce');
+  await expect(live).toHaveAttribute('role', 'status');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(live).toHaveText('');
+  await page.getByLabel('Release version').fill('3.1.0');
+  await expect(live).toHaveText('NO-GO. 3 problems blocking.');
+  await page.getByRole('button', { name: 'Try Another Example' }).click();
+  await expect(live).toHaveText(/^(GO|NO-GO)\. /);
 });
