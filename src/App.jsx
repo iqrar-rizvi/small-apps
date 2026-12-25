@@ -42,6 +42,33 @@ export default function App() {
   const parked = !app && PARKED.includes(slug);
   const unknown = Boolean(slug) && !app && !parked;
   const about = useRef();
+  const opener = useRef();
+  const [docked, setDocked] = useState(false);
+  // On a wide screen the panel sits beside the page and the page makes room; on a narrow one it slides over a dimmed page.
+  const openAbout = (e) => {
+    // A second press while it is open closes it (and showModal would throw on a panel that is already open).
+    if (about.current.open) { about.current.close(); return; }
+    opener.current = e.currentTarget;
+    const wide = matchMedia('(min-width:1200px)').matches;
+    if (wide) about.current.show(); else about.current.showModal();
+    setDocked(wide);
+  };
+  const closed = () => { setDocked(false); opener.current?.focus(); };
+  useEffect(() => {
+    if (!docked) return undefined;
+    // Escape closes the panel unless a page control used the key (an open list, for example).
+    const f = (e) => {
+      const at = document.activeElement;
+      const mine = at === document.body || about.current.contains(at) || at === opener.current;
+      if (e.key === 'Escape' && !e.defaultPrevented && mine) about.current.close();
+    };
+    // If the window gets narrower than the panel's wide mode, close it rather than leave a squeezed page.
+    const mq = matchMedia('(min-width:1200px)');
+    const narrow = () => { if (!mq.matches) about.current.close(); };
+    addEventListener('keydown', f);
+    mq.addEventListener('change', narrow);
+    return () => { removeEventListener('keydown', f); mq.removeEventListener('change', narrow); };
+  }, [docked]);
   const first = useRef(true);
   const title = app ? app.meta.title : unknown ? 'App not found' : parked ? 'Parked for Now' : HUB;
   useEffect(() => {
@@ -52,19 +79,19 @@ export default function App() {
   }, [slug, title]);
   const label = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
   return (
-    <div className="shell">
+    <div className={`shell${docked ? ' drawer-open' : ''}`}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.querySelector('main h1')?.focus(); }}>Skip to Content</a>
       <header className="site"><div className="hr">
         <p className="brand"><a href={`${SITE}/`}>Iqrar Rizvi</a><span className="sep" aria-hidden="true">/</span><a className="here" href="#/">Workbench</a></p>
         <div className="ic">
-          <button type="button" className="icon-btn" onClick={() => about.current.showModal()} aria-label="Page info" title="Page info"><Icon d={ICONS.info} /></button>
+          <button type="button" className="icon-btn" onClick={openAbout} aria-label="Page info" title="Page info"><Icon d={ICONS.info} /></button>
           <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
         </div>
       </div></header>
       <div className="layout">
       <nav className="rail" aria-label="Workbench">
         <a className="item" href={`${SITE}/`}>Portfolio</a>
-        <button type="button" className="item" onClick={() => about.current.showModal()}>About</button>
+        <button type="button" className="item" onClick={openAbout}>About</button>
         <p className="rail-h">Tools</p>
         <ul>
           <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}>All Tools</a></li>
@@ -111,7 +138,7 @@ export default function App() {
       <footer className="foot"><p className="saved-dot"><i aria-hidden="true" />Saved on this device only</p><p>© 2026 Iqrar Rizvi. All rights reserved.</p></footer>
 
 
-      <dialog ref={about} className="drawer" aria-labelledby="about-t" onClick={(e) => { const r = about.current.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) about.current.close(); }}>
+      <dialog ref={about} className="drawer" onClose={closed} aria-labelledby="about-t" onClick={(e) => { const r = about.current.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) about.current.close(); }}>
         <div className="drawer-h">
           <h2 id="about-t">About {title}</h2>
           <button type="button" className="icon-btn" aria-label="Close" title="Close" autoFocus onClick={() => about.current.close()}><Icon d={ICONS.close} /></button>

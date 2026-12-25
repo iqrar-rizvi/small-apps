@@ -60,11 +60,13 @@ test('the theme choice is remembered between visits', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('the About drawer opens in one click and closes with Esc, the backdrop or Close, and the page sends nothing out', async ({ page }) => {
+test('on a wide screen the info panel sits in the right corner beside the page, which makes room, and nothing is covered', async ({ page }) => {
   const out = [];
   page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) out.push(r.url()); });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('./#/release-triage');
+  await page.goto('./#/release-gate');
+  const before = await page.locator('main').boundingBox();
   const about = page.getByRole('button', { name: 'About' });
   await about.click();
   const drawer = page.getByRole('dialog');
@@ -72,21 +74,77 @@ test('the About drawer opens in one click and closes with Esc, the backdrop or C
   expect(await drawer.getByRole('button', { name: 'Close' }).locator('svg path').evaluate((p) => parseFloat(getComputedStyle(p).strokeWidth)), 'the close icon is drawn').toBeGreaterThan(0);
   await expect(drawer.getByRole('list', { name: 'At a glance' }).locator('li')).toHaveText(['Runs Locally', 'No Sign-in', 'Example Data']);
   const box = await drawer.boundingBox();
-  expect(box.x + box.width, 'docked to the right edge').toBeGreaterThanOrEqual(1279);
-  expect(box.width, 'a slide-over, not a full-width popup').toBeLessThanOrEqual(441);
+  expect(Math.round(box.x + box.width), 'docked to the right edge').toBeGreaterThanOrEqual(1279);
+  expect(box.width, 'a slim panel').toBeLessThanOrEqual(341);
   expect(Math.round(box.height)).toBe(800);
+  // The page moved left: nothing the page shows is under the panel, including the header icons.
+  for (const sel of ['main', 'header .ic', '.foot']) {
+    const b = await page.locator(sel).first().boundingBox();
+    expect(Math.round(b.x + b.width), sel + ' ends before the panel').toBeLessThanOrEqual(Math.round(box.x));
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.locator('main').getByRole('button', { name: 'Copy Markdown' }), 'the page stays usable').toBeVisible();
+  await about.click();
+  await expect(drawer, 'pressing About again closes it').toBeHidden();
+  await about.click();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(about, 'focus goes back to the About button').toBeFocused();
+  expect(Math.round((await page.locator('main').boundingBox()).width), 'the page gets its width back').toBe(Math.round(before.width));
+  await about.click();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(drawer).toBeHidden();
+  await page.getByRole('button', { name: 'Page info' }).click();
+  await expect(drawer).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('button', { name: 'Page info' }), 'focus goes back to the button that opened it').toBeFocused();
+  expect(out).toEqual([]);
+});
+
+test('Escape inside a page control does not close the panel, and a window that gets narrower closes it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./#/release-gate');
+  const drawer = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'About' }).click();
+  await expect(drawer).toBeVisible();
+  const field = page.getByLabel('Release version');
+  await field.focus();
+  await field.evaluate((e) => e.addEventListener('keydown', (k) => { if (k.key === 'Escape') k.preventDefault(); }));
+  await page.keyboard.press('Escape');
+  await expect(drawer, 'a page control used the key').toBeVisible();
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect(drawer, 'narrower than the wide mode: closed, not squeezed').toBeHidden();
+  expect(Math.round((await page.locator('main').boundingBox()).width)).toBeGreaterThan(600);
+  await page.getByRole('button', { name: 'About' }).click();
+  await expect(drawer, 'it opens again, now over a dimmed page').toBeVisible();
+});
+
+test('on a narrower screen the info panel slides over a dimmed page and closes with Esc, the backdrop or Close', async ({ page }) => {
+  const out = [];
+  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) out.push(r.url()); });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto('./#/release-triage');
+  const about = page.getByRole('button', { name: 'About' });
+  await about.click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toContainText('Built with Claude');
+  const box = await drawer.boundingBox();
+  expect(box.x + box.width, 'docked to the right edge').toBeGreaterThanOrEqual(999);
+  expect(box.width, 'a slide-over, not a full-width popup').toBeLessThanOrEqual(341);
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
   await expect(about, 'focus goes back to the About button').toBeFocused();
   await about.click();
   await page.mouse.click(100, 400);
   await expect(drawer, 'a click on the dimmed page closes it').toBeHidden();
-  await about.click();
-  await page.waitForTimeout(400);
-  await page.mouse.click(848, 780);
+  await page.getByRole('button', { name: 'Page info' }).click();
+  await page.mouse.click(860, 780);
   await expect(drawer, 'a click in the drawer padding keeps it open').toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(drawer).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Page info' }), 'focus goes back to the button that opened it').toBeFocused();
   expect(out).toEqual([]);
 });
 
