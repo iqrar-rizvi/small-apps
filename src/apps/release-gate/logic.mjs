@@ -36,19 +36,24 @@ export const BLANK = { ...BASE };
 const whole = (v) => {
   const t = String(v ?? '').trim();
   if (t === '') return { blank: true };
-  return /^\d{1,6}$/.test(t) ? { n: Number(t) } : { bad: true };
+  if (!/^\d+$/.test(t)) return { bad: true };
+  return t.length > 6 ? { big: true } : { n: Number(t) };
 };
 const word = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export function gate(s) {
-  const version = String(s.version ?? '').trim().slice(0, 30);
+  // One plain line, so a pasted newline, link or backtick cannot change the Markdown heading.
+  const version = String(s.version ?? '').replace(/[`\[\]<>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
   const ran = whole(s.ran), failed = whole(s.failed), flaky = whole(s.flaky);
   const maxF = whole(s.maxFailed), maxK = whole(s.maxFlaky);
   const anything = version || !ran.blank || !failed.blank || !flaky.blank || s.contract !== 'none' || s.perf !== 'none';
   if (!anything) return { state: 'empty' };
   for (const [name, v] of [['Tests run', ran], ['Failed tests', failed], ['Flaky tests', flaky], ['Allowed failed tests', maxF], ['Allowed flaky tests', maxK]]) {
     if (v.bad) return { state: 'invalid', message: `${name} must be a whole number, zero or more.` };
+    if (v.big) return { state: 'invalid', message: `${name} can be at most 999999.` };
   }
+  // Counts typed without a run count would be dropped silently, so say so instead.
+  if (ran.blank && ((failed.n ?? 0) > 0 || (flaky.n ?? 0) > 0)) return { state: 'invalid', message: 'Enter the tests run too: failed or flaky tests need a run count to be judged.' };
   // Blank counts mean none were seen; the limits fall back to the usual policy (none failed, one flaky allowed).
   const nFailed = failed.n ?? 0, nFlaky = flaky.n ?? 0;
   const limitF = maxF.n ?? 0, limitK = maxK.n ?? 1;
