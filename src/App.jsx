@@ -27,8 +27,8 @@ const ICONS = {
 // The apps shown in the hub and the menu. Each entry is { meta: { slug, title, intro, how, source }, Comp, img, icon, short, menu }.
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
 const APPS = [
-  { meta: triageMeta, Comp: Triage, icon: 'ticket', short: 'Triage', menu: 'Release Triage', blurb: 'Paste a release and see what to write.' },
-  { meta: gateMeta, Comp: Gate, icon: 'gate', short: 'Gate', menu: 'Release Gate', blurb: 'Enter the check results and see if a release can ship.' },
+  { meta: triageMeta, Comp: Triage, icon: 'ticket', short: 'Triage', menu: 'Release Triage', blurb: 'Paste a release and see what to write.', out: 'Markdown + prompt' },
+  { meta: gateMeta, Comp: Gate, icon: 'gate', short: 'Gate', menu: 'Release Gate', blurb: 'Enter the check results and see if a release can ship.', out: 'GO/NO-GO verdict' },
 ];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
@@ -96,8 +96,8 @@ export default function App() {
               <>
                 <p className="lead">Each one runs in your browser. Your work stays on this device.</p>
                 <ul className="cards">
-                  {APPS.map(({ meta, icon, blurb }) => (
-                    <li key={meta.slug}><a href={`#/${meta.slug}`}><span className="tile"><Icon d={ICONS[icon]} /></span><b>{meta.title}</b><span className="d">{blurb}</span><span className="meta"><em className="local">Runs Locally</em><i className="go" aria-hidden="true">Open →</i></span></a></li>
+                  {APPS.map(({ meta, icon, blurb, out }) => (
+                    <li key={meta.slug}><a href={`#/${meta.slug}`}><span className="tile"><Icon d={ICONS[icon]} /></span><b>{meta.title}</b><span className="d">{blurb}</span><span className="out"><em>Output</em> {out}</span><span className="meta"><em className="local">Runs Locally</em><i className="go" aria-hidden="true">Open →</i></span></a></li>
                   ))}
                 </ul>
               </>
