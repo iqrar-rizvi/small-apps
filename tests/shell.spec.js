@@ -5,14 +5,14 @@ const PARKED = ['rubric-calculator', 'release-issue-previewer', 'bug-ticket-chec
 
 test('the hub shows no parked app, no card and no broken link', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('h1')).toHaveText('Apps');
+  await expect(page.locator('h1')).toHaveText('Workbench');
   await expect(page.locator('.cards li')).toHaveCount(2);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
   await expect(page.getByText(/coming soon|draft|wip/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only.
-  await expect(page.getByRole('navigation', { name: 'Apps' }).locator('a')).toHaveText(['Small Apps', 'Portfolio', 'All Apps', 'Release Triage', 'Release Gate']);
-  await expect(page.getByRole('navigation', { name: 'Apps' }).getByRole('link', { name: 'All Apps', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Workbench', 'Portfolio', 'All Tools', 'Release Triage', 'Release Gate']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'All Tools', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
 test('the portfolio link goes to the portfolio home page', async ({ page }) => {
@@ -27,8 +27,8 @@ for (const slug of PARKED) {
     await expect(page).toHaveTitle('Parked for Now | Iqrar Rizvi');
     await expect(page.getByTestId('parked')).toContainText('Parked for now');
     await expect(page.getByTestId('not-found')).toHaveCount(0);
-    await page.getByRole('link', { name: 'Back to All Apps' }).click();
-    await expect(page.locator('h1')).toHaveText('Apps');
+    await page.getByRole('link', { name: 'Back to Workbench' }).click();
+    await expect(page.locator('h1')).toHaveText('Workbench');
     await expect(page.locator('.cards li')).toHaveCount(2);
   });
 }
@@ -37,8 +37,8 @@ test('a route that does not exist shows a way back instead of a blank page', asy
   await page.goto('./#/no-such-app');
   await expect(page.getByTestId('not-found')).toContainText('That app does not exist');
   await expect(page.locator('h1')).toHaveText('App not found');
-  await page.getByRole('link', { name: 'Back to All Apps' }).click();
-  await expect(page.locator('h1')).toHaveText('Apps');
+  await page.getByRole('link', { name: 'Back to Workbench' }).click();
+  await expect(page.locator('h1')).toHaveText('Workbench');
 });
 
 test('the theme button says what it will do, for screen readers and as a tooltip', async ({ page }) => {
@@ -60,14 +60,33 @@ test('the theme choice is remembered between visits', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('the About box opens and closes, and the page sends nothing out', async ({ page }) => {
+test('the About drawer opens in one click and closes with Esc, the backdrop or Close, and the page sends nothing out', async ({ page }) => {
   const out = [];
   page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) out.push(r.url()); });
-  await page.goto('./');
-  await page.getByRole('button', { name: 'About' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Built with Claude');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./#/release-triage');
+  const about = page.getByRole('button', { name: 'About' });
+  await about.click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toContainText('Built with Claude');
+  expect(await drawer.getByRole('button', { name: 'Close' }).locator('svg path').evaluate((p) => parseFloat(getComputedStyle(p).strokeWidth)), 'the close icon is drawn').toBeGreaterThan(0);
+  await expect(drawer.getByRole('list', { name: 'At a glance' }).locator('li')).toHaveText(['Runs Locally', 'No Sign-in', 'Example Data']);
+  const box = await drawer.boundingBox();
+  expect(box.x + box.width, 'docked to the right edge').toBeGreaterThanOrEqual(1279);
+  expect(box.width, 'a slide-over, not a full-width popup').toBeLessThanOrEqual(441);
+  expect(Math.round(box.height)).toBe(800);
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(about, 'focus goes back to the About button').toBeFocused();
+  await about.click();
+  await page.mouse.click(100, 400);
+  await expect(drawer, 'a click on the dimmed page closes it').toBeHidden();
+  await about.click();
+  await page.waitForTimeout(400);
+  await page.mouse.click(848, 780);
+  await expect(drawer, 'a click in the drawer padding keeps it open').toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(drawer).toBeHidden();
   expect(out).toEqual([]);
 });
 
@@ -89,7 +108,7 @@ test('a left panel like the portfolio, one title, and a footer with the copyrigh
   await expect(page.locator('h1')).toHaveCount(1);
   const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && e.textContent.includes('Release Triage')).length);
   expect(shown).toBe(1);
-  await expect(page.locator('.crumbs')).toContainText('All Apps');
+  await expect(page.locator('.crumbs')).toContainText('Workbench');
   await expect(page.locator('.foot')).toContainText('Saved on this device only');
   await expect(page.locator('.foot')).toContainText('© 2026 Iqrar Rizvi. All rights reserved.');
   const foot = await page.locator('.foot').boundingBox();
@@ -97,7 +116,7 @@ test('a left panel like the portfolio, one title, and a footer with the copyrigh
   expect(foot.height).toBeLessThan(50);
 });
 
-test('the hub shows each app as a tablet style tile with an icon, a name and one short line', async ({ page }) => {
+test('the hub shows each app as a preview card with an icon badge, a name, one short line, a Runs Locally badge and an Open cue', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
   const foot = await page.locator('.foot').boundingBox();
@@ -107,6 +126,8 @@ test('the hub shows each app as a tablet style tile with an icon, a name and one
   await expect(tile.locator('img')).toHaveCount(0);
   await expect(tile.locator('b')).toHaveText('Release Triage');
   await expect(tile.locator('.d')).toHaveText('Paste a release and see what to write.');
+  await expect(tile.locator('.local')).toHaveText('Runs Locally');
+  await expect(tile.locator('.go')).toHaveText('Open →');
   await expect(page.locator('.lead')).toHaveText('Each one runs in your browser. Your work stays on this device.');
 });
 
@@ -140,4 +161,23 @@ test('the app can be installed: a manifest with icons that exist', async ({ page
   expect(m.start_url).toBe('/small-apps/');
   for (const icon of m.icons) expect((await request.get(icon.src)).status(), icon.src).toBe(200);
   expect((await request.get('/small-apps/sw.js')).status()).toBe(200);
+});
+
+test('the apps use the portfolio look: Roboto, near-black page, #15181d cards, a coral accent and no blue', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('./');
+  const s = await page.evaluate(() => {
+    const css = (el, p) => getComputedStyle(el)[p];
+    const card = document.querySelector('.cards a'), tile = document.querySelector('.cards .tile'), go = document.querySelector('.cards .go');
+    return { font: css(document.body, 'fontFamily'), page: css(document.body, 'backgroundColor'), card: css(card, 'backgroundColor'), hair: css(card, 'borderTopColor'), tile: css(tile, 'backgroundImage'), go: css(go, 'color') };
+  });
+  expect(s.font).toContain('Roboto');
+  expect(s.page).toBe('rgb(14, 16, 19)');
+  expect(s.card).toBe('rgb(21, 24, 29)');
+  expect(s.tile, 'a flat badge, not a bright gradient tile').toBe('none');
+  expect(s.go).toBe('rgb(217, 119, 87)');
+  await page.goto('./#/release-triage');
+  const btn = await page.locator('.btn:not(.ghost)').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  const [r, g, b] = btn.match(/\d+/g).map(Number);
+  expect(b > r + 40 && b > g + 40, 'the primary button is not blue: ' + btn).toBe(false);
 });

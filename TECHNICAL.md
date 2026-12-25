@@ -14,14 +14,14 @@
 ```
 index.html                         Vite entry
 src/main.jsx                       starts React and registers the service worker
-src/App.jsx                        the shell: one 56px top bar (brand, app switcher, About, theme, Portfolio), a centred workspace up to 1120px, a quiet footer line, the hub and a small hash router with a parked card and a not-found card
+src/App.jsx                        the shell: a left panel (Workbench, Portfolio, About, the tools), a centred workspace, a quiet footer line, the launcher (preview cards), the About slide-over drawer and a small hash router with a parked card and a not-found card
 src/ui.jsx                         shared pieces: saved state, theme, copy, the workspace header (breadcrumb with the page title, then the quick actions), score ring
 src/apps/<slug>/                   where a live app goes: logic.mjs (the rules, plain functions) and App.jsx (the screen)
-src/styles.css                     one stylesheet, Light and Dark, same colours as the portfolio
+src/styles.css                     one stylesheet, Light and Dark, the same tokens as the portfolio (Roboto, #0e1013 page, #15181d cards, #232832 hairlines, a coral accent, emerald for pass and go, red for fail)
 src/img/                           the card pictures of live apps
 public/                            manifest, service worker, icons
 tests/triage.spec.js               the checklist rules, the screen, accessibility, phone width, no outgoing requests
-tests/shell.spec.js                the top bar and footer, the hub, parked and unknown routes, theme, About box, install, accessibility, phone width, no outgoing requests
+tests/shell.spec.js                the left panel and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the About drawer (Esc, backdrop, Close, focus back), install, accessibility, phone width, no outgoing requests
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
 ```
 
@@ -47,7 +47,7 @@ npm run check:names   # no employer names in any file
 npm test              # builds the site, serves it, and runs the tests in Chromium and Firefox
 ```
 
-The tests cover the hub with no parked app or broken link, each parked route and an unknown one, theme memory, the About box, the install manifest, axe in both themes, 390px width, and that the page sends no request off the device. Each was shown to fail once with its rule broken.
+The tests cover the hub with no parked app or broken link, each parked route and an unknown one, theme memory, the About drawer, the portfolio look (font, page and card colours, no blue), the install manifest, axe in both themes, 390px width, and that the page sends no request off the device. Each was shown to fail once with its rule broken.
 
 ## Adding an app
 

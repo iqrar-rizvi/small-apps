@@ -1,6 +1,6 @@
 {
-  "name": "Small Apps",
-  "short_name": "Small Apps",
+  "name": "Workbench",
+  "short_name": "Workbench",
   "description": "Small tools for trainers, enablement owners and testers.",
   "start_url": "/small-apps/",
   "scope": "/small-apps/",

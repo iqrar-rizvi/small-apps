@@ -1,6 +1,6 @@
-<a href="https://iqrar-rizvi.github.io/"><img src="docs/assets/banner.svg" alt="Small Apps: browser tools for training, enablement and testing work." width="100%"></a>
+<a href="https://iqrar-rizvi.github.io/"><img src="docs/assets/banner.svg" alt="Workbench: browser tools for training, enablement and testing work." width="100%"></a>
 
-# Small Apps
+# Workbench
 
 Small tools that go with my training, enablement and testing work, built to feel like real apps: a slim top bar, split-pane workspaces with live results, work kept on your device and an install button for your phone or desktop. Each one runs in the browser with no account and no server, and each has tests for every rule it applies. Every example is invented, and nothing typed into an app leaves your device.
 
