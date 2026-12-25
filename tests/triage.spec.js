@@ -101,7 +101,7 @@ test('Copy Gemini Prompt copies text, shows only when there is a checklist, and 
   await page.goto('./#/release-triage');
   const btn = page.getByRole('button', { name: 'Copy Gemini Prompt' });
   await expect(btn).toBeVisible();
-  await expect(page.getByTestId('triage-prompt-note')).toContainText('Nothing is sent anywhere');
+  await expect(page.getByTestId('copy-note')).toHaveText('Only copies text. Nothing is sent anywhere.');
   await btn.click();
   await expect(page.getByRole('status').filter({ hasText: /Copied|Select the text/ })).toBeVisible();
   const got = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null);

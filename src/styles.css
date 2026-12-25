@@ -294,8 +294,6 @@ main .sub-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0
 
 .sub{margin:-8px 0 20px;color:var(--text-2);font-size:15px}
 
-.gem{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid var(--hair)}
-.gem .hint{margin:0}
 
 .copybtn{min-width:9.5rem}
 .tri li input{cursor:pointer}
@@ -334,6 +332,8 @@ main .sub-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0
 .pill-toggle input:checked+span{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
 .pill-toggle input:checked+span::before{content:"✓";margin-right:6px;color:var(--accent)}
 .pill-toggle input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.copynote{flex:1 0 100%;margin:0;font-size:12.5px;line-height:1.4;color:var(--text-2)}
+input::placeholder,textarea::placeholder{color:var(--text-2)}
 .copystrip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px;border:1px solid var(--hair);border-radius:12px;background:var(--card)}
 .tri li,.skipped li{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin:0 0 8px;background:var(--card)}
 .skipped li{padding:10px 14px;background:transparent}

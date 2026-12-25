@@ -43,7 +43,7 @@ export default function Gate() {
           <div className="stack">
             <div className="field">
               <label htmlFor="version">Release version</label>
-              <input id="version" type="text" autoComplete="off" value={s.version} onChange={set('version')} />
+              <input id="version" type="text" placeholder="For example: 2.3.0" autoComplete="off" value={s.version} onChange={set('version')} />
             </div>
             <fieldset className="field who">
               <legend>Smoke tests</legend>
@@ -70,7 +70,10 @@ export default function Gate() {
           <div className="pane-h">
             <h2 id="out">The Verdict</h2>
             <span role="status" className="saved">{copied}</span>
+          </div>
+          <div className="copystrip" role="group" aria-label="Copy">
             <button type="button" className="btn dark small copybtn" disabled={r.state !== 'ready'} onClick={press}>{lit ? 'Copied ✓' : 'Copy Markdown'}</button>
+            <p className="copynote" data-testid="copy-note">Only copies text. Nothing is sent anywhere.</p>
           </div>
           <p className="sr-only" role="status" data-testid="gate-announce">{r.state === 'ready' ? `${r.go ? 'GO' : 'NO-GO'}. ${r.go ? 'Nothing is blocking.' : `${r.blocking.length} ${r.blocking.length === 1 ? 'problem' : 'problems'} blocking.`}` : ''}</p>
           {r.state === 'empty' && <p className="hint" data-testid="gate-status">Enter the check results to see go or no-go.</p>}

@@ -31,7 +31,7 @@ export default function Triage() {
             <div className="field">
               <label htmlFor="summary">Release summary</label>
               <p className="hint" id="summary-h">One or two plain sentences: what changed and for whom.</p>
-              <textarea id="summary" rows={5} value={s.summary} onChange={(e) => setS({ ...s, summary: e.target.value })} aria-describedby="summary-h" />
+              <textarea id="summary" rows={5} placeholder="For example: Invoices can now be exported as PDF from the billing page." value={s.summary} onChange={(e) => setS({ ...s, summary: e.target.value })} aria-describedby="summary-h" />
             </div>
             <fieldset className="field who">
               <legend>Who is affected</legend>
@@ -52,6 +52,7 @@ export default function Triage() {
           <div className="copystrip" role="group" aria-label="Copy">
             <button type="button" className="btn dark small copybtn" disabled={r.state !== 'ready'} onClick={() => press('md', r.markdown)}>{lit === 'md' ? 'Copied ✓' : 'Copy Markdown'}</button>
             {r.state === 'ready' && <button type="button" className="btn ghost small copybtn" onClick={() => press('gem', r.prompt)}>{lit === 'gem' ? 'Copied ✓' : 'Copy Gemini Prompt'}</button>}
+            <p className="copynote" data-testid="copy-note">Only copies text. Nothing is sent anywhere.</p>
           </div>
           {r.state === 'empty' && <p className="hint" data-testid="triage-status">Write a release summary to see what it needs.</p>}
           {r.state === 'no-audience' && <p className="hint" data-testid="triage-status">Select at least one affected group to build your checklist.</p>}
@@ -81,9 +82,6 @@ export default function Triage() {
                   </ul>
                 </>
               )}
-              <div className="gem">
-                <p className="hint" data-testid="triage-prompt-note">Only copies text. Nothing is sent anywhere. Paste it into Gemini yourself to draft the pieces above.</p>
-              </div>
             </div>
           )}
         </section>
