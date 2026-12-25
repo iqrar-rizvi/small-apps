@@ -48,16 +48,16 @@ export function gate(s) {
   const maxF = whole(s.maxFailed), maxK = whole(s.maxFlaky);
   const anything = version || !ran.blank || !failed.blank || !flaky.blank || s.contract !== 'none' || s.perf !== 'none';
   if (!anything) return { state: 'empty' };
-  for (const [name, v] of [['Tests run', ran], ['Failed tests', failed], ['Flaky tests', flaky], ['Allowed failed tests', maxF], ['Allowed flaky tests', maxK]]) {
-    if (v.bad) return { state: 'invalid', message: `${name} must be a whole number, zero or more.` };
-    if (v.big) return { state: 'invalid', message: `${name} can be at most 999999.` };
+  for (const [name, v, field] of [['Tests run', ran, 'ran'], ['Failed tests', failed, 'failed'], ['Flaky tests', flaky, 'flaky'], ['Allowed failed tests', maxF, 'maxFailed'], ['Allowed flaky tests', maxK, 'maxFlaky']]) {
+    if (v.bad) return { state: 'invalid', field, message: `${name} must be a whole number, zero or more.` };
+    if (v.big) return { state: 'invalid', field, message: `${name} can be at most 999999.` };
   }
   // Counts typed without a run count would be dropped silently, so say so instead.
-  if (ran.blank && ((failed.n ?? 0) > 0 || (flaky.n ?? 0) > 0)) return { state: 'invalid', message: 'Enter the tests run too: failed or flaky tests need a run count to be judged.' };
+  if (ran.blank && ((failed.n ?? 0) > 0 || (flaky.n ?? 0) > 0)) return { state: 'invalid', field: 'ran', message: 'Enter the tests run too: failed or flaky tests need a run count to be judged.' };
   // Blank counts mean none were seen; the limits fall back to the usual policy (none failed, one flaky allowed).
   const nFailed = failed.n ?? 0, nFlaky = flaky.n ?? 0;
   const limitF = maxF.n ?? 0, limitK = maxK.n ?? 1;
-  if (!ran.blank && nFailed + nFlaky > ran.n) return { state: 'invalid', message: 'Failed and flaky tests together cannot be more than the tests run.' };
+  if (!ran.blank && nFailed + nFlaky > ran.n) return { state: 'invalid', field: 'failed', message: 'Failed and flaky tests together cannot be more than the tests run.' };
 
   const blocking = [];
   const rows = [];

@@ -1,22 +1,27 @@
 import { META, AUDIENCES, EXAMPLES, triage } from './logic.mjs';
 import { useState, useRef } from 'react';
-import { Bar, useCopy, useStored } from '../../ui.jsx';
+import { Bar, useCopy, useStored, useUndo } from '../../ui.jsx';
 
 export default function Triage() {
   const [s, setS] = useStored('triage.draft', { ...EXAMPLES[0], at: 0 });
   const [copied, copy] = useCopy();
   const [lit, setLit] = useState('');
   const [done, setDone] = useState({});
+  const [undo, keep, drop] = useUndo();
   const timer = useRef();
   const press = (which, text) => { copy(text); setLit(which); clearTimeout(timer.current); timer.current = setTimeout(() => setLit(''), 1500); };
   const r = triage(s.summary, s.audiences);
   const toggle = (id) => setS({ ...s, audiences: s.audiences.includes(id) ? s.audiences.filter((x) => x !== id) : [...s.audiences, id] });
-  const another = () => { const at = ((s.at ?? 0) + 1) % EXAMPLES.length; setS({ ...EXAMPLES[at], at }); };
+  const another = () => { keep({ s, done }); const at = ((s.at ?? 0) + 1) % EXAMPLES.length; setS({ ...EXAMPLES[at], at }); setDone({}); };
+  const clear = () => { keep({ s, done }); setS({ summary: '', audiences: [], at: s.at ?? 0 }); setDone({}); document.getElementById('summary').focus(); };
+  const restore = () => { setS(undo.value.s); setDone(undo.value.done); drop(); document.getElementById('summary').focus(); };
   return (
     <>
       <Bar meta={META}>
         <button type="button" className="btn ghost small" onClick={another}>Try Another Example</button>
-        <button type="button" className="btn ghost small" onClick={() => { setS({ summary: '', audiences: [], at: s.at ?? 0 }); document.getElementById('summary').focus(); }}>Clear</button>
+        <button type="button" className="btn quiet small" onClick={clear}>Clear</button>
+        {undo && <button type="button" className="btn ghost small" onClick={restore}>Undo</button>}
+        <span className="sr-only" role="status">{undo ? 'Changed. Undo is available for ten seconds.' : ''}</span>
       </Bar>
       <p className="sub">Decide which release notes, guides and replies a change needs.</p>
       <div className="split">
@@ -53,10 +58,11 @@ export default function Triage() {
           {r.state === 'ready' && (
             <div data-testid="triage-result">
               <p className="hint" data-testid="triage-status">{r.kind.label} · Affects {r.picked.join(', ')}</p>
+              <p className="hint progress" role="status" data-testid="triage-progress">{r.todo.filter((i) => done[i.id]).length} of {r.todo.length} done</p>
               <ul className="tri">
                 {r.todo.map((i) => (
                   <li key={i.id} data-needed="true" data-testid={`triage-${i.id}`}>
-                    <input type="checkbox" checked={Boolean(done[i.id])} onChange={() => setDone({ ...done, [i.id]: !done[i.id] })} aria-label={`${i.title}: needed`} />
+                    <input type="checkbox" checked={Boolean(done[i.id])} onChange={() => setDone({ ...done, [i.id]: !done[i.id] })} aria-label={`${i.title}: mark as done`} />
                     <span>
                       <b>{i.title} <em className="status need">Needed</em></b>
                       <span className="why">{i.reason}</span>

@@ -76,10 +76,10 @@ test('changing a result changes the verdict and lists the reason', async ({ page
   await expect(page.getByTestId('gate-contract')).toHaveAttribute('data-result', 'fail');
   await expect(page.getByTestId('gate-blocking')).toContainText('API contract: the check reported a failure.');
   await page.getByLabel('API contract check').selectOption('pass');
-  await page.getByLabel('Passed only on retry').first().fill('3');
+  await page.getByLabel('Passed only on retry', { exact: true }).fill('3');
   await expect(page.getByTestId('gate-blocking')).toContainText('3 tests passed only on retry, 1 allowed');
   await page.getByText('Policy limits').click();
-  await page.getByLabel('Passed only on retry').last().fill('3');
+  await page.getByLabel('Allowed on retry').fill('3');
   await expect(page.getByTestId('gate-verdict')).toContainText('GO');
   await page.getByLabel('Tests run').fill('x');
   await expect(page.getByTestId('gate-status')).toHaveText('Tests run must be a whole number, zero or more.');
@@ -174,12 +174,12 @@ test('Policy limits is closed by default, opens on click, and the retry label st
   await page.goto('./#/release-gate');
   const d = page.locator('details.policy');
   await expect(d).not.toHaveAttribute('open', '');
-  await expect(page.getByLabel('Failed tests')).toBeHidden();
+  await expect(page.getByLabel('Allowed failed tests')).toBeHidden();
   const label = page.locator('.nums').first().locator('label', { hasText: 'Passed only on retry' });
   const h = await label.evaluate((e) => e.getBoundingClientRect().height);
   expect(h, 'one line, not two (two would be about 42)').toBeLessThan(26);
   await page.getByText('Policy limits').click();
-  await expect(page.getByLabel('Failed tests')).toBeVisible();
+  await expect(page.getByLabel('Allowed failed tests')).toBeVisible();
 });
 
 test('a custom policy shows on the closed Policy limits row', async ({ page }) => {
@@ -187,7 +187,7 @@ test('a custom policy shows on the closed Policy limits row', async ({ page }) =
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(page.locator('.policy .custom')).toHaveCount(0);
   await page.getByText('Policy limits').click();
-  await page.getByLabel('Failed tests').fill('5');
+  await page.getByLabel('Allowed failed tests').fill('5');
   await page.getByText('Policy limits').click();
   await expect(page.locator('.policy .custom')).toHaveText('Custom');
 });
@@ -224,4 +224,107 @@ test('the verdict is announced to a screen reader when it changes', async ({ pag
   await expect(live).toHaveText('NO-GO. 3 problems blocking.');
   await page.getByRole('button', { name: 'Try Another Example' }).click();
   await expect(live).toHaveText(/^(GO|NO-GO)\. /);
+});
+
+test('every input has its own name, and an invalid one says so and points at the message', async ({ page }) => {
+  await page.goto('./#/release-gate');
+  const names = await page.locator('input[type=text], select').evaluateAll((l) => l.map((e) => document.querySelector(`label[for="${e.id}"]`)?.textContent.trim()));
+  expect(new Set(names).size, `duplicate names in ${names}`).toBe(names.length);
+  await page.getByLabel('Tests run').fill('10');
+  await page.getByLabel('Failed', { exact: true }).fill('abc');
+  const bad = page.getByLabel('Failed', { exact: true });
+  await expect(bad).toHaveAttribute('aria-invalid', 'true');
+  await expect(bad).toHaveAttribute('aria-describedby', 'gate-error');
+  await expect(page.locator('#gate-error')).toContainText('Failed tests must be a whole number');
+  await expect(page.getByLabel('Tests run')).not.toHaveAttribute('aria-invalid', 'true');
+});
+test('a bad policy limit opens Policy limits and marks that box', async ({ page }) => {
+  await page.goto('./#/release-gate');
+  await page.locator('details.policy summary').click();
+  await page.getByLabel('Allowed failed tests').fill('x');
+  await expect(page.getByLabel('Allowed failed tests')).toBeVisible();
+  await expect(page.getByLabel('Allowed failed tests')).toHaveAttribute('aria-invalid', 'true');
+});
+test('00 is still the usual policy, so Custom does not show', async ({ page }) => {
+  await page.goto('./#/release-gate');
+  await page.locator('details.policy summary').click();
+  await page.getByLabel('Allowed failed tests').fill('00');
+  await page.getByLabel('Allowed on retry').fill(' 1');
+  await expect(page.locator('details.policy .custom')).toHaveCount(0);
+  await page.getByLabel('Allowed failed tests').fill('2');
+  await expect(page.locator('details.policy .custom')).toHaveCount(1);
+});
+test('Clear and Try Another Example can be undone, and the Undo goes away after use', async ({ page }) => {
+  await page.goto('./#/release-gate');
+  await page.getByLabel('Release version').fill('7.7.7');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByLabel('Release version')).toHaveValue('');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('Release version')).toHaveValue('7.7.7');
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Try Another Example' }).click();
+  await expect(page.getByLabel('Release version')).not.toHaveValue('7.7.7');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('Release version')).toHaveValue('7.7.7');
+});
+test('a broken saved draft does not crash the app: null, an empty object, or the wrong kind of value', async ({ page }) => {
+  for (const bad of ['null', '{}', '{"ran":5,"contract":"pass"}', '"text"', '[1,2]']) {
+    await page.addInitScript((v) => localStorage.setItem('small-apps:gate.draft', v), bad);
+    await page.goto('./#/release-gate');
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByLabel('Tests run')).toBeVisible();
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+  }
+});
+test('on a phone the verdict stays in view while you fill in the results, and the top links are 44px tall and not cut off', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('./#/release-gate');
+  await expect(page.locator('.verdict-mini')).toBeVisible();
+  await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
+  const box = await page.locator('.verdict-mini').boundingBox();
+  expect(box.y, 'pinned at the top of the window').toBeLessThanOrEqual(2);
+  await expect(page.locator('.verdict-mini')).toContainText(/GO|NO-GO/);
+  for (const link of await page.locator('.rail .item').all()) {
+    const b = await link.boundingBox();
+    expect(b.height, 'touch target').toBeGreaterThanOrEqual(44);
+    expect(b.x + b.width, 'inside the window').toBeLessThanOrEqual(390);
+  }
+});
+test('on a desktop the compact verdict bar is hidden', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./#/release-gate');
+  await expect(page.locator('.verdict-mini')).toBeHidden();
+});
+
+test('typing a bad policy limit keeps the focus and the box open, and fixing it does not close the box', async ({ page }) => {
+  await page.goto('./#/release-gate');
+  await page.locator('details.policy summary').click();
+  const box = page.getByLabel('Allowed failed tests');
+  await box.click();
+  await page.keyboard.type('x');
+  await expect(box).toHaveAttribute('aria-invalid', 'true');
+  await expect(box, 'still the focused box after one keystroke').toBeFocused();
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('2');
+  await expect(box).toBeFocused();
+  await expect(page.locator('details.policy')).toHaveAttribute('open', '');
+  await expect(box).not.toHaveAttribute('aria-invalid', 'true');
+});
+test('pressing Clear twice, or Clear then Try Another Example, still undoes back to your own work', async ({ page }) => {
+  await page.goto('./#/release-gate');
+  await page.getByLabel('Release version').fill('5.5.5');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await page.getByRole('button', { name: 'Try Another Example' }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('Release version')).toHaveValue('5.5.5');
+  await expect(page.getByLabel('Release version'), 'focus goes back into the form').toBeFocused();
+});
+test('Undo is announced, and an odd saved example number is repaired', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('small-apps:gate.draft', JSON.stringify({ at: -3, version: '1.0' })));
+  await page.goto('./#/release-gate');
+  await page.getByRole('button', { name: 'Try Another Example' }).click();
+  await expect(page.getByLabel('Release version')).not.toHaveValue('');
+  await expect(page.locator('.sr-only[role=status]').filter({ hasText: 'Undo is available' })).toHaveCount(1);
 });

@@ -215,7 +215,18 @@ h2[tabindex="-1"]:focus,h1[tabindex="-1"]:focus{outline:none}
  .pane.in{padding-right:0;padding-bottom:20px}
  .pane.out{padding-left:0;border-left:0;border-top:1px solid var(--hair);padding-top:6px}
  .pane.out .copystrip{position:sticky;top:0;z-index:5;margin:0 0 12px}
+ .split:has(.verdict-mini) .pane.out .copystrip{top:46px}
+ .verdict-mini{display:flex;align-items:baseline;gap:10px;position:sticky;top:0;z-index:6;min-height:46px;padding:8px 14px;margin:0 0 10px;border:1px solid var(--hair);border-left-width:5px;border-radius:12px;background:var(--card)}
+ .verdict-mini b{font-size:18px;letter-spacing:.02em;flex:0 0 auto}.verdict-mini span{color:var(--text-2);font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .verdict-mini.go{border-left-color:var(--yes)}.verdict-mini.go b{color:var(--yes)}
+ .verdict-mini.nogo{border-left-color:var(--no)}.verdict-mini.nogo b{color:var(--no)}
 }
+.verdict-mini{display:none}
+@media(max-width:820px){.verdict-mini{display:flex}}
+.btn.quiet{background:none;border-color:transparent;color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
+.btn.quiet:hover:not(:disabled){color:var(--text);background:var(--card)}
+.hint.progress{margin:0 0 8px}
+.num input[aria-invalid=true]{border-color:var(--no);outline-color:var(--no)}
 
 
 /* left panel, like the portfolio */
@@ -252,10 +263,10 @@ main a{color:var(--accent)}
 .cards a:hover .go{transform:translateX(3px)}
 @media(prefers-reduced-motion:reduce){.cards a:hover .go{transform:none}}
 @media(max-width:820px){
- .rail{position:static;inset:auto;width:auto;flex-direction:row;align-items:center;gap:6px;padding:10px 16px;border-right:0;border-bottom:1px solid var(--hair);overflow-x:auto}
- .top{margin:0 8px 0 0;flex:0 0 auto;gap:10px}.brand{font-size:1.2rem;padding-left:0}
- .rail ul{flex-direction:row}
- .rail .item{width:auto;flex:0 0 auto;padding:8px 12px;font-size:14px}.rail .item span{display:none}
+ .rail{position:static;inset:auto;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 16px;border-right:0;border-bottom:1px solid var(--hair);overflow:visible}
+ .top{margin:0;flex:1 0 100%;gap:10px}.brand{font-size:1.2rem;padding-left:0}
+ .rail ul{flex-direction:row;flex-wrap:wrap}
+ .rail .item{width:auto;flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:14px}.rail .item span{display:none}
  .rail-h{display:none}
  main{margin-left:0;min-height:0;padding:16px 16px 32px}
  .foot{margin-left:0;padding:12px 16px 16px}
@@ -310,7 +321,7 @@ main a{color:var(--accent)}
 .tri li,.skipped li{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin:0 0 8px;background:var(--card)}
 .skipped li{padding:10px 14px;background:transparent}
 .status{font-style:normal;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;border:1px solid currentColor;margin-left:8px;vertical-align:1px;white-space:nowrap}
-.status.need{color:var(--text);border-color:var(--yes)}.status.skip{color:var(--text-3)}
+.status.need{color:var(--accent);border-color:var(--accent)}.status.skip{color:var(--text-3)}
 .policy .custom{font-style:normal;font-size:12px;font-weight:700;margin-left:10px;padding:1px 9px;border:1px solid var(--accent);border-radius:999px;color:var(--text)}
 @media(min-width:481px){.nums:has(.num:nth-child(3)) label{white-space:nowrap}}
 .nums{grid-template-columns:repeat(2,minmax(0,1fr))}

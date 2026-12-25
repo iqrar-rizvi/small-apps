@@ -119,7 +119,7 @@ test('needed pieces come first with real boxes, and skipped pieces sit below wit
   // Only operations is affected: one needed piece (the training note) at the top, three skipped below.
   await expect(page.locator('.tri li')).toHaveCount(1);
   await expect(page.locator('.tri li').first()).toHaveAttribute('data-testid', 'triage-training');
-  const box = page.getByRole('checkbox', { name: 'Training note: needed' });
+  const box = page.getByRole('checkbox', { name: 'Training note: mark as done' });
   await expect(box).toBeEnabled();
   await box.check();
   await expect(box).toBeChecked();
@@ -248,4 +248,39 @@ test('the opening verb decides the type, so a fix that mentions a removal is a f
   // A second clause that removes something still makes it a removal, so the reader is told what replaces it.
   expect(t('Added a new export and removed the old CSV button.')).toBe('removal');
   expect(t('Fixed the login error, and retired the old page.')).toBe('removal');
+});
+
+test('Needed is coral, not the green of a pass, and a progress line counts the ticks', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  const need = page.locator('.status.need').first();
+  const [text, border] = await need.evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).borderTopColor]);
+  const [r, g, b] = border.match(/\d+/g).map(Number);
+  expect(r, `border ${border} should lean red, not green`).toBeGreaterThan(g);
+  expect(text).toBe(border);
+  const progress = page.getByTestId('triage-progress');
+  await expect(progress).toHaveText(/^0 of \d+ done$/);
+  await page.locator('ul.tri input[type=checkbox]').first().check();
+  await expect(progress).toHaveText(/^1 of \d+ done$/);
+});
+test('ticks do not carry over to a new release, and Undo brings them back', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  await page.locator('ul.tri input[type=checkbox]').first().check();
+  await page.getByRole('button', { name: 'Try Another Example' }).click();
+  await expect(page.locator('ul.tri input:checked')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('ul.tri input:checked')).toHaveCount(1);
+});
+test('a broken saved draft does not crash Release Triage: no audiences list, null, or the wrong kinds of value', async ({ page }) => {
+  for (const bad of ['null', '{}', '{"summary":"x"}', '{"summary":5,"audiences":"support"}']) {
+    await page.addInitScript((v) => localStorage.setItem('small-apps:triage.draft', v), bad);
+    await page.goto('./#/release-triage');
+    await expect(page.getByLabel('Release summary')).toBeVisible();
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+  }
+});
+
+test('the progress line is a status message', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  await expect(page.getByTestId('triage-progress')).toHaveAttribute('role', 'status');
 });
