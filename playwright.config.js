@@ -9,7 +9,7 @@ export default defineConfig({
     { name: 'chromium', use: { browserName: 'chromium' } },
     { name: 'firefox', use: { browserName: 'firefox' } },
   ],
-  use: { baseURL: 'http://127.0.0.1:4173/small-apps/', trace: 'retain-on-failure' },
+  use: { baseURL: 'http://127.0.0.1:4173/workbench/', trace: 'retain-on-failure' },
   // The tests run against the built site, the same files GitHub Pages serves.
-  webServer: { command: 'npm run build && npx vite preview', url: 'http://127.0.0.1:4173/small-apps/', reuseExistingServer: false, timeout: 120000 },
+  webServer: { command: 'npm run build && npx vite preview', url: 'http://127.0.0.1:4173/workbench/', reuseExistingServer: false, timeout: 120000 },
 });

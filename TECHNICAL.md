@@ -25,7 +25,7 @@ tests/shell.spec.js                the left panel and footer, the launcher cards
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
 ```
 
-Apps are addressed by hash (`#/rubric-calculator`), so GitHub Pages needs no server rules. The site is built with the base `/small-apps/`.
+Apps are addressed by hash (`#/rubric-calculator`), so GitHub Pages needs no server rules. The site is built with the base `/workbench/`.
 
 ## How Release Triage Decides
 
@@ -35,7 +35,7 @@ The checklist also builds a plain text prompt (`prompt` in `logic.mjs`) that lis
 
 ## Parked Apps
 
-The Rubric Calculator, Release-to-KB Issue Previewer and Bug Ticket Completeness Checker are parked in `archive/`. The shell keeps a `PARKED` list of their slugs, so an old link such as `#/rubric-calculator` shows "Parked for now" with a link back to Small Apps, while a slug that never existed still shows "App not found". The hub shows one calm card until new apps are listed,.
+The Rubric Calculator, Release-to-KB Issue Previewer and Bug Ticket Completeness Checker are parked in `archive/`. The shell keeps a `PARKED` list of their slugs, so an old link such as `#/rubric-calculator` shows "Parked for now" with a link back to Workbench, while a slug that never existed still shows "App not found". The hub shows one calm card until new apps are listed,.
 
 To bring one back: move its folder to `src/apps/`, its picture to `src/img/`, fix the `../../../src/ui.jsx` import to `../../ui.jsx`, add it to `APPS`, remove its slug from `PARKED`, and move its tests back to `tests/` (fixing the import path).
 
@@ -57,4 +57,4 @@ The tests cover the hub with no parked app or broken link, each parked route and
 
 ## Hosting and install
 
-GitHub Pages serves the built `dist` folder at `https://iqrar-rizvi.github.io/small-apps/`. The deploy job in CI runs only on main and only after the checks pass. A web manifest and a small service worker (`public/sw.js`) let a phone or desktop install it, and open it again with no network. Drafts and saved learners live in the browser's local storage on that device.
+GitHub Pages serves the built `dist` folder at `https://iqrar-rizvi.github.io/workbench/`. The deploy job in CI runs only on main and only after the checks pass. A web manifest and a small service worker (`public/sw.js`) let a phone or desktop install it, and open it again with no network. Drafts and saved learners live in the browser's local storage on that device.

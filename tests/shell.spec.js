@@ -158,9 +158,9 @@ test('the app can be installed: a manifest with icons that exist', async ({ page
   const href = await page.locator('link[rel=manifest]').getAttribute('href');
   const m = await (await request.get(href)).json();
   expect(m.display).toBe('standalone');
-  expect(m.start_url).toBe('/small-apps/');
+  expect(m.start_url).toBe('/workbench/');
   for (const icon of m.icons) expect((await request.get(icon.src)).status(), icon.src).toBe(200);
-  expect((await request.get('/small-apps/sw.js')).status()).toBe(200);
+  expect((await request.get('/workbench/sw.js')).status()).toBe(200);
 });
 
 test('the apps use the portfolio look: Roboto, near-black page, #15181d cards, a coral accent and no blue', async ({ page }) => {
@@ -188,4 +188,12 @@ test('each launcher card names its output, and the grid stays narrow on a wide s
   await expect(page.locator('.cards .out')).toHaveText(['Output Markdown + prompt', 'Output GO/NO-GO verdict']);
   const w = await page.locator('.cards').evaluate((e) => e.getBoundingClientRect().width);
   expect(w, 'cards do not stretch across a wide screen').toBeLessThanOrEqual(761);
+});
+
+test('no address still points at the old small-apps path', async ({ request }) => {
+  const html = await (await request.get('/workbench/')).text();
+  const bundle = html.match(/src="([^"]+\.js)"/)[1];
+  for (const [name, url] of [['index.html', '/workbench/'], ['manifest', '/workbench/manifest.webmanifest'], ['service worker', '/workbench/sw.js'], ['script bundle', bundle]]) {
+    expect(await (await request.get(url)).text(), name).not.toContain('/small-apps/');
+  }
 });

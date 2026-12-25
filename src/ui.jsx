@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 // Saved on this device only. If storage is blocked the app still works; it just forgets on close.
 export function useStored(key, initial) {
-  const k = `small-apps:${key}`;
+  const k = `small-apps:${key}`; // old name kept on purpose, so drafts saved before the rename still load
   const [value, setValue] = useState(() => {
     try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : initial; } catch { return initial; }
   });

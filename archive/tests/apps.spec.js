@@ -368,9 +368,9 @@ test('the app can be installed: a manifest with icons that exist', async ({ page
   const href = await page.locator('link[rel=manifest]').getAttribute('href');
   const m = await (await request.get(href)).json();
   expect(m.display).toBe('standalone');
-  expect(m.start_url).toBe('/small-apps/');
+  expect(m.start_url).toBe('/workbench/');
   for (const icon of m.icons) expect((await request.get(icon.src)).status(), icon.src).toBe(200);
-  expect((await request.get('/small-apps/sw.js')).status()).toBe(200);
+  expect((await request.get('/workbench/sw.js')).status()).toBe(200);
 });
 
 test('on a phone the side menu becomes a bar at the bottom and the apps still open', async ({ page }) => {
