@@ -74,7 +74,7 @@ export function gate(s) {
     const bad = [];
     if (nFailed > limitF) bad.push(`${word(nFailed, 'test', 'tests')} failed, ${limitF} allowed`);
     if (nFlaky > limitK) bad.push(`${word(nFlaky, 'test', 'tests')} passed only on retry, ${limitK} allowed`);
-    smoke = { id: 'smoke', name: 'Smoke tests', result: bad.length ? 'fail' : 'pass', detail: `${ran.n - nFailed}/${ran.n} passed, ${nFailed} failed, ${nFlaky} flaky` };
+    smoke = { id: 'smoke', name: 'Smoke tests', result: bad.length ? 'fail' : 'pass', detail: `${ran.n - nFailed}/${ran.n} passed, ${nFailed} failed, ${nFlaky} flaky (passed only on retry)` };
     for (const b of bad) blocking.push(`Smoke tests: ${b}.`);
   }
   rows.push(smoke);

@@ -301,3 +301,32 @@ test('no address still points at the old small-apps path', async ({ request }) =
     expect(await (await request.get(url)).text(), name).not.toContain('/small-apps/');
   }
 });
+
+test('both tools put the copy buttons in the same slot with the privacy line right under them', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  const slot = {};
+  for (const [id, first] of [['release-triage', 'Copy Markdown'], ['release-gate', 'Copy Markdown']]) {
+    await page.goto(`./#/${id}`);
+    const head = await page.locator('.pane.out h2').boundingBox();
+    const strip = await page.locator('.copystrip').boundingBox();
+    const btn = await page.locator('.copystrip').getByRole('button', { name: first }).boundingBox();
+    const note = await page.getByTestId('copy-note').boundingBox();
+    expect(strip.y, `${id}: strip sits under the heading`).toBeGreaterThan(head.y + head.height - 1);
+    expect(note.y, `${id}: the note is under the buttons`).toBeGreaterThanOrEqual(btn.y + btn.height - 1);
+    expect(note.y - (btn.y + btn.height), `${id}: and close to them`).toBeLessThan(24);
+    await expect(page.getByTestId('copy-note')).toHaveText('Only copies text. Nothing is sent anywhere.');
+    slot[id] = { top: Math.round(strip.y - head.y), left: Math.round(btn.x - strip.x) };
+  }
+  expect(slot['release-gate'], 'same slot in both tools').toEqual(slot['release-triage']);
+});
+
+test('after Clear both tools say what to type, in the input and in the result panel', async ({ page }) => {
+  await page.goto('./#/release-triage');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByLabel('Release summary')).toHaveAttribute('placeholder', /Invoices can now be exported/);
+  await expect(page.getByTestId('triage-status')).toHaveText('Write a release summary to see what it needs.');
+  await page.goto('./#/release-gate');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByLabel('Release version')).toHaveAttribute('placeholder', /2\.3\.0/);
+  await expect(page.getByTestId('gate-status')).toHaveText('Enter the check results to see go or no-go.');
+});

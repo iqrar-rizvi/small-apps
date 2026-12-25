@@ -49,7 +49,7 @@ test('nothing entered, or a number that makes no sense, gives no verdict', () =>
 test('the Markdown has the verdict, the table, the policy and the blocking list only on no-go', () => {
   const no = gate({ ...ok, version: '1.4.0', contract: 'fail' }).markdown;
   expect(no).toContain('## Release Gate for 1.4.0: NO-GO');
-  expect(no).toContain('| Smoke tests | pass | 10/10 passed, 0 failed, 0 flaky |');
+  expect(no).toContain('| Smoke tests | pass | 10/10 passed, 0 failed, 0 flaky (passed only on retry) |');
   expect(no).toContain('| API contract | fail | Reported a failure |');
   expect(no).toContain('**Blocking:**\n- API contract: the check reported a failure.');
   expect(no).toContain('Policy: 0 failed tests allowed, 1 flaky test allowed.');
@@ -67,7 +67,7 @@ test('it opens on a worked example with a GO verdict, and one plain line says wh
   await expect(page.getByTestId('gate-verdict')).toContainText('GO');
   await expect(page.getByTestId('gate-verdict')).toHaveAttribute('data-go', 'true');
   await expect(page.getByTestId('gate-blocking')).toHaveCount(0);
-  await expect(page.getByTestId('gate-smoke')).toContainText('24/24 passed, 0 failed, 1 flaky');
+  await expect(page.getByTestId('gate-smoke')).toContainText('24/24 passed, 0 failed, 1 flaky (passed only on retry)');
 });
 test('changing a result changes the verdict and lists the reason', async ({ page }) => {
   await page.goto('./#/release-gate');
