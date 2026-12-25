@@ -11,24 +11,18 @@ export const NOTE = 'Built with Claude and reviewed by me. Every example is inve
 
 const Icon = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{d}</svg>;
 const ICONS = {
-  home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
-  rubric: <><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M8 9h8M8 13h8M8 17h5" /></>,
-  issue: <><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></>,
-  ticket: <><path d="M9 3h6l1 2h3v16H5V5h3z" /><path d="M9 12l2 2 4-4" /></>,
-  gate: <><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
   moon: <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />,
   back: <path d="M15 5l-7 7 7 7" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></>,
-  logo: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><path d="M16.5 13v7M13 16.5h7" /></>,
 };
 
-// The apps shown in the hub and the menu. Each entry is { meta: { slug, title, intro, how, source }, Comp, img, icon, short, menu }.
+// The apps shown in the hub and the menu. Each entry is { meta: { slug, title, intro, how, source }, Comp, menu, blurb, chips, verdict, out, outValue } (the card shows the blurb, a preview strip of the chips with a sample verdict, and the output line).
 // The first three apps are parked: their code is kept in /archive and nothing here imports it.
 const APPS = [
-  { meta: triageMeta, Comp: Triage, icon: 'ticket', short: 'Triage', menu: 'Release Triage', blurb: 'Paste a release and see what to write.', out: 'Markdown + prompt' },
-  { meta: gateMeta, Comp: Gate, icon: 'gate', short: 'Gate', menu: 'Release Gate', blurb: 'Enter the check results and see if a release can ship.', out: 'GO/NO-GO verdict' },
+  { meta: triageMeta, Comp: Triage, menu: 'Release Triage', blurb: 'Paste a changelog to draft a triage brief.', chips: ['Markdown', 'Prompt'], out: 'Exports', outValue: '.md + prompt' },
+  { meta: gateMeta, Comp: Gate, menu: 'Release Gate', blurb: 'Check smoke, contract, and a11y for a release call.', chips: ['Smoke', 'Contract', 'a11y'], verdict: 'GO', out: 'Verdict', outValue: 'GO / NO-GO' },
 ];
 
 // Routes of parked apps show a calm page instead of a blank one or an error.
@@ -60,25 +54,29 @@ export default function App() {
   return (
     <div className="shell">
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.querySelector('main h1')?.focus(); }}>Skip to Content</a>
-      <nav className="rail" aria-label="Workbench">
-        <div className="top">
-          <a className="brand" href="#/">Workbench</a>
+      <header className="site"><div className="hr">
+        <p className="brand"><a href={`${SITE}/`}>Iqrar Rizvi</a><span className="sep" aria-hidden="true">/</span><a className="here" href="#/">Workbench</a></p>
+        <div className="ic">
+          <button type="button" className="icon-btn" onClick={() => about.current.showModal()} aria-label="Page info" title="Page info"><Icon d={ICONS.info} /></button>
           <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}><Icon d={ICONS[theme === 'dark' ? 'sun' : 'moon']} /></button>
         </div>
-        <a className="item" href={`${SITE}/`}><span><Icon d={ICONS.home} /></span>Portfolio</a>
-        <button type="button" className="item" onClick={() => about.current.showModal()}><span><Icon d={ICONS.info} /></span>About</button>
+      </div></header>
+      <div className="layout">
+      <nav className="rail" aria-label="Workbench">
+        <a className="item" href={`${SITE}/`}>Portfolio</a>
+        <button type="button" className="item" onClick={() => about.current.showModal()}>About</button>
         <p className="rail-h">Tools</p>
         <ul>
-          <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}><span><Icon d={ICONS.logo} /></span>All Tools</a></li>
+          <li><a className="item" href="#/" aria-current={!slug ? 'page' : undefined}>All Tools</a></li>
           {APPS.map((p) => (
-            <li key={p.meta.slug}><a className="item" href={`#/${p.meta.slug}`} aria-current={p.meta.slug === slug ? 'page' : undefined}><span><Icon d={ICONS[p.icon]} /></span>{p.menu}</a></li>
+            <li key={p.meta.slug}><a className="item" href={`#/${p.meta.slug}`} aria-current={p.meta.slug === slug ? 'page' : undefined}>{p.menu}</a></li>
           ))}
         </ul>
       </nav>
 
-
       <main id="main">
         {!app && <h1 className="page-h" tabIndex={-1}>{title}</h1>}
+        {!app && !parked && !unknown && <p className="sub-l"><span>Interactive QA and release tools that run locally in your browser.</span><span className="origin">Portfolio</span></p>}
         {parked ? (
             <section className="card" data-testid="parked">
               <h2>Parked for now</h2>
@@ -94,10 +92,9 @@ export default function App() {
           ) : app ? <app.Comp /> : (
             APPS.length ? (
               <>
-                <p className="lead">Each one runs in your browser. Your work stays on this device.</p>
                 <ul className="cards">
-                  {APPS.map(({ meta, icon, blurb, out }) => (
-                    <li key={meta.slug}><a href={`#/${meta.slug}`}><span className="tile"><Icon d={ICONS[icon]} /></span><b>{meta.title}</b><span className="d">{blurb}</span><span className="out"><em>Output</em> {out}</span><span className="meta"><em className="local">Runs Locally</em><i className="go" aria-hidden="true">Open →</i></span></a></li>
+                  {APPS.map(({ meta, blurb, chips, verdict, out, outValue }) => (
+                    <li key={meta.slug}><a href={`#/${meta.slug}`}><b>{meta.title}</b><span className="d">{blurb}</span><span className="strip" aria-hidden="true">{chips.map((c, i) => <span key={c} className="chip">{c}{i < chips.length - 1 && <i>·</i>}</span>)}{verdict && <><i>→</i><span className="go-v">{verdict}</span></>}</span><span className="meta"><span className="out"><em>{out}:</em> {outValue}</span><i className="go" aria-hidden="true">Open →</i></span></a></li>
                   ))}
                 </ul>
               </>
@@ -110,6 +107,7 @@ export default function App() {
             )
           )}
       </main>
+      </div>
       <footer className="foot"><p className="saved-dot"><i aria-hidden="true" />Saved on this device only</p><p>© 2026 Iqrar Rizvi. All rights reserved.</p></footer>
 
 

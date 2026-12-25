@@ -14,14 +14,14 @@
 ```
 index.html                         Vite entry
 src/main.jsx                       starts React and registers the service worker
-src/App.jsx                        the shell: a left panel (Workbench, Portfolio, About, the tools), a centred workspace, a quiet footer line, the launcher (preview cards), the About slide-over drawer and a small hash router with a parked card and a not-found card
+src/App.jsx                        the shell: a header (Iqrar Rizvi / Workbench, page info and theme), a flat left list (Portfolio, About, the tools), an 882px workspace, a quiet footer line, the launcher (cards with a preview strip), the About slide-over drawer and a small hash router with a parked card and a not-found card
 src/ui.jsx                         shared pieces: saved state, theme, copy, the workspace header (breadcrumb with the page title, then the quick actions), score ring
 src/apps/<slug>/                   where a live app goes: logic.mjs (the rules, plain functions) and App.jsx (the screen)
 src/styles.css                     one stylesheet, Light and Dark, the same tokens as the portfolio (Roboto, #0e1013 page, #15181d cards, #232832 hairlines, a coral accent, emerald for pass and go, red for fail)
 src/img/                           the card pictures of live apps
 public/                            manifest, service worker, icons
 tests/triage.spec.js               the checklist rules, the screen, accessibility, phone width, no outgoing requests
-tests/shell.spec.js                the left panel and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the About drawer (Esc, backdrop, Close, focus back), install, accessibility, phone width, no outgoing requests
+tests/shell.spec.js                the header, the flat left list and footer, the launcher cards, the portfolio look, parked and unknown routes, theme, the About drawer (Esc, backdrop, Close, focus back), install, accessibility, phone width, no outgoing requests
 archive/                           the three parked apps: apps/, img/ and tests/apps.spec.js (not built, not run)
 ```
 

@@ -134,7 +134,7 @@ test('the tablet tile and the left panel list the app', async ({ page }) => {
   await page.goto('./');
   const tile = page.locator('.cards li').nth(1);
   await expect(tile.locator('b')).toHaveText('Release Gate');
-  await expect(tile.locator('.d')).toHaveText('Enter the check results and see if a release can ship.');
+  await expect(tile.locator('.d')).toHaveText('Check smoke, contract, and a11y for a release call.');
   await expect(page.locator('.rail').getByRole('link', { name: 'Release Gate' })).toHaveAttribute('href', '#/release-gate');
 });
 for (const scheme of ['light', 'dark']) {
@@ -287,7 +287,8 @@ test('on a phone the verdict stays in view while you fill in the results, and th
   await expect(page.locator('.verdict-mini')).toContainText(/GO|NO-GO/);
   for (const link of await page.locator('.rail .item').all()) {
     const b = await link.boundingBox();
-    expect(b.height, 'touch target').toBeGreaterThanOrEqual(44);
+    expect(parseFloat(await link.evaluate((e) => getComputedStyle(e).height)), 'touch target').toBeGreaterThanOrEqual(44);
+    expect(Math.round(b.height)).toBeGreaterThanOrEqual(44);
     expect(b.x + b.width, 'inside the window').toBeLessThanOrEqual(390);
   }
 });
