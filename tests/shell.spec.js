@@ -9,9 +9,9 @@ test('the hub shows no parked app, no card and no broken link', async ({ page })
   await expect(page.locator('.cards li')).toHaveCount(2);
   await expect(page.getByTestId('hub-empty')).toHaveCount(0);
   for (const slug of PARKED) await expect(page.locator(`a[href*="${slug}"]`), slug).toHaveCount(0);
-  await expect(page.getByText(/coming soon|draft|wip/i)).toHaveCount(0);
+  await expect(page.getByText(/coming soon|\bwip\b|work in progress|\bdraft(?! a triage brief)/i)).toHaveCount(0);
   // The left panel holds the hub, the portfolio and the live apps only.
-  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Workbench', 'Portfolio', 'All Tools', 'Release Triage', 'Release Gate']);
+  await expect(page.getByRole('navigation', { name: 'Workbench' }).locator('a')).toHaveText(['Portfolio', 'All Tools', 'Release Triage', 'Release Gate']);
   await expect(page.getByRole('navigation', { name: 'Workbench' }).getByRole('link', { name: 'All Tools', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
@@ -44,7 +44,7 @@ test('a route that does not exist shows a way back instead of a blank page', asy
 test('the theme button says what it will do, for screen readers and as a tooltip', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('./');
-  const b = page.locator('.rail .icon-btn');
+  const b = page.locator('header .icon-btn').last();
   await expect(b).toHaveAttribute('aria-label', 'Switch to Dark Mode');
   await expect(b).toHaveAttribute('title', 'Switch to Dark Mode');
   await b.click();
@@ -90,45 +90,92 @@ test('the About drawer opens in one click and closes with Esc, the backdrop or C
   expect(out).toEqual([]);
 });
 
-test('a left panel like the portfolio, one title, and a footer with the copyright', async ({ page }) => {
+test('a header and a flat left list like the portfolio, one title, and a footer with the copyright', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./#/release-triage');
-  const rail = await page.locator('.rail').boundingBox();
-  expect([rail.x, rail.width, Math.round(rail.height)]).toEqual([0, 280, 800]);
-  await expect(page.locator('.topnav, .side, .tabbar, .toolbar')).toHaveCount(0);
-  // The theme button sits on the same line as the name at the top of the panel.
-  const brand = await page.locator('.rail .brand').boundingBox();
-  const theme = await page.locator('.rail .icon-btn').boundingBox();
+  const header = await page.locator('header.site').boundingBox();
+  expect([header.x, header.y, Math.round(header.width), header.height].map(Math.round)).toEqual([0, 0, 1280, 64]);
+  // The name and the page sit together at the top left; the theme button is in the icon bar at the top right.
+  const crumb = page.locator('header .brand');
+  await expect(crumb).toHaveText('Iqrar Rizvi/Workbench');
+  await expect(crumb.getByRole('link', { name: 'Iqrar Rizvi' })).toHaveAttribute('href', 'https://iqrar-rizvi.github.io/');
+  const brand = await crumb.boundingBox();
+  const theme = await page.locator('header .icon-btn').last().boundingBox();
   expect(Math.abs((brand.y + brand.height / 2) - (theme.y + theme.height / 2))).toBeLessThan(6);
   expect(theme.x).toBeGreaterThan(brand.x + brand.width);
+  expect(theme.x + theme.width, 'the icons end at the right of the 1160px column').toBeGreaterThan(1100);
+  await expect(page.locator('.rail .icon-btn')).toHaveCount(0);
+  // The list is flat text: no boxes and no icons.
+  await expect(page.locator('.rail svg')).toHaveCount(0);
+  const active = page.locator('.rail').getByRole('link', { name: 'Release Triage' });
+  expect(await active.evaluate((e) => getComputedStyle(e).boxShadow), 'no box around the active item').toBe('none');
+  // The column is 882px wide, the same as the portfolio, so the page does not shift when you switch.
+  expect(Math.round((await page.locator('main').boundingBox()).width)).toBe(882);
+  expect(Math.round((await page.locator('.rail').boundingBox()).width)).toBe(190);
+  await expect(page.locator('.topnav, .side, .tabbar, .toolbar')).toHaveCount(0);
   // Portfolio and About come first, then the apps.
   const y = async (name) => (await page.locator('.rail').getByText(name, { exact: true }).first().boundingBox()).y;
   expect(await y('Portfolio')).toBeLessThan(await y('About'));
   expect(await y('About')).toBeLessThan(await y('Release Triage'));
   await expect(page.locator('h1')).toHaveCount(1);
-  const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && e.textContent.includes('Release Triage')).length);
+  const shown = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.offsetParent !== null && !e.closest('.rail') && e.textContent.includes('Release Triage')).length);
   expect(shown).toBe(1);
   await expect(page.locator('.crumbs')).toContainText('Workbench');
   await expect(page.locator('.foot')).toContainText('Saved on this device only');
   await expect(page.locator('.foot')).toContainText('© 2026 Iqrar Rizvi. All rights reserved.');
   const foot = await page.locator('.foot').boundingBox();
-  expect(foot.x).toBe(280);
+  expect(Math.round(foot.width)).toBeLessThanOrEqual(1160);
   expect(foot.height).toBeLessThan(50);
 });
 
-test('the hub shows each app as a preview card with an icon badge, a name, one short line, a Runs Locally badge and an Open cue', async ({ page }) => {
+test('the active tool is coral and bold, with the same colour as the portfolio, in both themes', async ({ page }) => {
+  for (const [scheme, coral] of [['dark', 'rgb(217, 119, 87)'], ['light', 'rgb(180, 83, 47)']]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('./');
+    const a = page.locator('.rail').getByRole('link', { name: 'All Tools' });
+    expect(await a.evaluate((e) => getComputedStyle(e).color), scheme).toBe(coral);
+    expect(await a.evaluate((e) => Number(getComputedStyle(e).fontWeight))).toBeGreaterThanOrEqual(600);
+  }
+});
+
+test('the hub heading has the portfolio pattern: a heading, a one-line subheader and a Portfolio pill', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  await expect(page.locator('h1')).toHaveText('Workbench');
+  const sub = page.locator('main .sub-l');
+  await expect(sub.locator('span').first()).toHaveText('Interactive QA and release tools that run locally in your browser.');
+  await expect(sub.locator('.origin')).toHaveText('Portfolio');
+  for (const [scheme, c] of [['dark', 'rgb(217, 119, 87)'], ['light', 'rgb(169, 77, 43)']]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.reload();
+    expect(await page.locator('main .origin').evaluate((e) => getComputedStyle(e).color), scheme).toBe(c);
+  }
+});
+
+test('the hub shows each app as a card: a name, one short line, a preview strip, what it gives out and an Open cue', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
   const foot = await page.locator('.foot').boundingBox();
   expect(Math.abs(800 - (foot.y + foot.height))).toBeLessThan(3);
-  const tile = page.locator('.cards li').first();
-  await expect(tile.locator('.tile svg')).toHaveCount(1);
+  const cards = page.locator('.cards li');
+  const tile = cards.first();
+  await expect(tile.locator('svg')).toHaveCount(0);
   await expect(tile.locator('img')).toHaveCount(0);
   await expect(tile.locator('b')).toHaveText('Release Triage');
-  await expect(tile.locator('.d')).toHaveText('Paste a release and see what to write.');
-  await expect(tile.locator('.local')).toHaveText('Runs Locally');
+  await expect(tile.locator('.d')).toHaveText('Paste a changelog to draft a triage brief.');
+  await expect(tile.locator('.strip')).toHaveText('Markdown·Prompt');
+  await expect(cards.nth(1).locator('.d')).toHaveText('Check smoke, contract, and a11y for a release call.');
+  await expect(cards.nth(1).locator('.strip')).toHaveText('Smoke·Contract·a11y→GO');
+  await expect(tile.locator('.out')).toHaveText('Exports: .md + prompt');
+  await expect(cards.nth(1).locator('.out')).toHaveText('Verdict: GO / NO-GO');
+  await expect(page.locator('.cards .local'), 'the subheader already says it runs locally').toHaveCount(0);
   await expect(tile.locator('.go')).toHaveText('Open →');
-  await expect(page.locator('.lead')).toHaveText('Each one runs in your browser. Your work stays on this device.');
+  await expect(page.locator('.lead')).toHaveCount(0);
+  // One line each, so the two preview strips sit on the same row.
+  const top = async (i) => Math.round((await cards.nth(i).locator('.strip').boundingBox()).y);
+  expect(await top(0)).toBe(await top(1));
+  const row = async (i) => { const m = await cards.nth(i).locator('.meta').boundingBox(); return [Math.round(m.y), Math.round(m.height)]; };
+  expect(await row(0)).toEqual(await row(1));
 });
 
 test('on a phone the panel becomes a strip at the top, and nothing sticks out', async ({ page }) => {
@@ -137,7 +184,7 @@ test('on a phone the panel becomes a strip at the top, and nothing sticks out', 
   await expect(page.locator('.side, .tabbar, .topnav')).toHaveCount(0);
   await page.locator('.rail').getByRole('link', { name: 'Release Triage' }).click();
   await expect(page.locator('h1')).toHaveText('Release Triage');
-  expect((await page.locator('.rail').boundingBox()).y).toBe(0);
+  expect((await page.locator('header.site').boundingBox()).y).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -168,13 +215,13 @@ test('the apps use the portfolio look: Roboto, near-black page, #15181d cards, a
   await page.goto('./');
   const s = await page.evaluate(() => {
     const css = (el, p) => getComputedStyle(el)[p];
-    const card = document.querySelector('.cards a'), tile = document.querySelector('.cards .tile'), go = document.querySelector('.cards .go');
-    return { font: css(document.body, 'fontFamily'), page: css(document.body, 'backgroundColor'), card: css(card, 'backgroundColor'), hair: css(card, 'borderTopColor'), tile: css(tile, 'backgroundImage'), go: css(go, 'color') };
+    const card = document.querySelector('.cards a'), go = document.querySelector('.cards .go');
+    return { font: css(document.body, 'fontFamily'), page: css(document.body, 'backgroundColor'), card: css(card, 'backgroundColor'), hair: css(card, 'borderTopColor'), go: css(go, 'color') };
   });
   expect(s.font).toContain('Roboto');
   expect(s.page).toBe('rgb(14, 16, 19)');
   expect(s.card).toBe('rgb(21, 24, 29)');
-  expect(s.tile, 'a flat badge, not a bright gradient tile').toBe('none');
+  expect(s.hair).toBe('rgb(35, 40, 50)');
   expect(s.go).toBe('rgb(217, 119, 87)');
   await page.goto('./#/release-triage');
   const btn = await page.locator('.btn:not(.ghost)').first().evaluate((e) => getComputedStyle(e).backgroundColor);
@@ -182,12 +229,11 @@ test('the apps use the portfolio look: Roboto, near-black page, #15181d cards, a
   expect(b > r + 40 && b > g + 40, 'the primary button is not blue: ' + btn).toBe(false);
 });
 
-test('each launcher card names its output, and the grid stays narrow on a wide screen', async ({ page }) => {
+test('on a wide screen the content column stays 882px, like the portfolio', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto('./');
-  await expect(page.locator('.cards .out')).toHaveText(['Output Markdown + prompt', 'Output GO/NO-GO verdict']);
-  const w = await page.locator('.cards').evaluate((e) => e.getBoundingClientRect().width);
-  expect(w, 'cards do not stretch across a wide screen').toBeLessThanOrEqual(761);
+  expect(Math.round((await page.locator('main').boundingBox()).width)).toBe(882);
+  expect(Math.round((await page.locator('.cards').boundingBox()).width)).toBe(882);
 });
 
 test('no address still points at the old small-apps path', async ({ request }) => {
