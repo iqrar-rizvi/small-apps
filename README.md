@@ -4,7 +4,7 @@
 
 Small tools that go with my training, enablement and testing work, built to feel like real apps: a slim top bar, split-pane workspaces with live results, work kept on your device and an install button for your phone or desktop. Each one runs in the browser with no account and no server, and each has tests for every rule it applies. Every example is invented, and nothing typed into an app leaves your device.
 
-**[Technical guide →](TECHNICAL.md)** · **[Open the apps →](https://iqrar-rizvi.github.io/small-apps/)** · **[Portfolio →](https://iqrar-rizvi.github.io/)**
+**[Technical guide →](TECHNICAL.md)** · **[Open the apps →](https://iqrar-rizvi.github.io/workbench/)** · **[Portfolio →](https://iqrar-rizvi.github.io/)**
 
 Built with Claude (an AI assistant) and reviewed by me.
 
@@ -20,7 +20,7 @@ It opens with a worked example, with Clear and Try Another Example beside it. Th
 
 ```bash
 npm ci
-npm run dev        # http://127.0.0.1:4173/small-apps/
+npm run dev        # http://127.0.0.1:4173/workbench/
 ```
 
 ## At a Glance
