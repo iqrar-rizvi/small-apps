@@ -21,6 +21,8 @@ jobs:
         run: npm run check:pins
       - name: No employer names
         run: npm run check:names
+      - name: Release Gate cases match the platform package
+        run: npm run check:contract
       - run: npx playwright install --with-deps chromium firefox
       - name: Browser tests
         run: npm test

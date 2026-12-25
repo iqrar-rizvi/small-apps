@@ -44,10 +44,15 @@ To bring one back: move its folder to `src/apps/`, its picture to `src/img/`, fi
 ```bash
 npm run check:pins    # every dependency has an exact version
 npm run check:names   # no employer names in any file
+npm run check:contract # the Release Gate cases are the same as the platform package's
 npm test              # builds the site, serves it, and runs the tests in Chromium and Firefox
 ```
 
 The tests cover the hub with no parked app or broken link, each parked route and an unknown one, theme memory, the About drawer, the portfolio look (font, page and card colours, no blue), the install manifest, axe in both themes, 390px width, and that the page sends no request off the device. Each was shown to fail once with its rule broken.
+
+## Release Gate and the platform package
+
+Release Gate says it follows the rules of the release-gate package of the QA automation platform. That is checked, not just claimed: [tests/contract/gate-cases.json](tests/contract/gate-cases.json) holds 18 cases (results, limits, decision, and which checks block) shared with the package. [tests/contract.spec.js](tests/contract.spec.js) runs each one through `gate()`, and the package runs the same file through its real `decide()` and adapters. `npm run check:contract` (and CI) fetches the package's copy from its main branch and fails if this one differs, so a rule changed on either side is caught on the other. A network problem (or a reply that is not the file) prints a warning and passes; a missing or different file fails. Because it always follows the platform's current main branch, Workbench CI can go red after a platform change with nothing changed here: copy the file over, then check the rules. The platform file is the source of truth: change it there first, then copy it here. The blank policy boxes mean the usual policy (none failed, one passed only on retry), which the contract test checks against the file; the package's code default allows no flaky tests and applies only when no policy file is given.
 
 ## Adding an app
 
